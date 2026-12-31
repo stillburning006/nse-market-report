@@ -67,8 +67,8 @@ def load_database(path: str) -> pd.DataFrame:
 # ==============================================================================
 # 2. FETCH OHLCV DATA
 # ==============================================================================
-def fetch_closes(tickers: list, period: str = "15mo") -> pd.DataFrame:
-    print(f"Downloading daily closes for {len(tickers)} tickers...")
+def fetch_ohlcv(tickers: list, period: str = "15mo"):
+    print(f"Downloading daily Close & Volume for {len(tickers)} tickers...")
     data = yf.download(
         tickers,
         period=period,
@@ -79,12 +79,17 @@ def fetch_closes(tickers: list, period: str = "15mo") -> pd.DataFrame:
     )
     if isinstance(data.columns, pd.MultiIndex):
         closes = data["Close"]
+        volumes = data["Volume"]
     else:
         closes = data[["Close"]]
         closes.columns = tickers
+        volumes = data[["Volume"]]
+        volumes.columns = tickers
+
     # Drop completely empty columns and forward-fill minor holiday gaps
     closes = closes.dropna(axis=1, how="all").ffill(limit=2)
-    return closes
+    volumes = volumes.reindex(columns=closes.columns).fillna(0)
+    return closes, volumes
 
 
 # ==============================================================================
@@ -92,7 +97,6 @@ def fetch_closes(tickers: list, period: str = "15mo") -> pd.DataFrame:
 # ==============================================================================
 def compute_index_metrics(idx_closes: pd.DataFrame, stock_closes: pd.DataFrame) -> pd.DataFrame:
     rows = []
-    # Build synthetic equal-weighted MidSmall 400 fallback if ^CNXMID is missing
     for name, ticker in INDICES.items():
         if ticker in idx_closes.columns and idx_closes[ticker].dropna().shape[0] >= 25:
             s = idx_closes[ticker].dropna()
@@ -179,13 +183,14 @@ def compute_breadth(closes: pd.DataFrame):
     }
 
 
-def compute_groups_and_themes(df: pd.DataFrame, closes: pd.DataFrame):
+def compute_groups_and_themes(df: pd.DataFrame, closes: pd.DataFrame, volumes: pd.DataFrame):
     dma20 = closes.rolling(20).mean()
     dma50 = closes.rolling(50).mean()
 
     wk_ret = (closes.iloc[-1] / closes.iloc[-6] - 1) * 100
     prior_wk_ret = (closes.iloc[-6] / closes.iloc[-11] - 1) * 100
     above20_now = closes.iloc[-1] > dma20.iloc[-1]
+    above20_5d_ago = closes.iloc[-6] > dma20.iloc[-6]
     above50_now = closes.iloc[-1] > dma50.iloc[-1]
     above50_5d_ago = closes.iloc[-6] > dma50.iloc[-6]
 
@@ -194,6 +199,11 @@ def compute_groups_and_themes(df: pd.DataFrame, closes: pd.DataFrame):
     rs_now = ret_63d.rank(pct=True) * 99
     ret_63d_prev = (closes.iloc[-6] / closes.iloc[-69] - 1) * 100 if len(closes) >= 69 else prior_wk_ret
     rs_prev = ret_63d_prev.rank(pct=True) * 99
+
+    # 5-day average volume vs 20-day average volume ratio per stock
+    vol_5d = volumes.iloc[-5:].mean()
+    vol_20d = volumes.iloc[-20:].mean().replace(0, np.nan)
+    vol_ratio_series = (vol_5d / vol_20d).fillna(1.0)
 
     # Daily group median returns for "Days of strength" (outperforming universe median)
     daily_ret = closes.pct_change()
@@ -210,16 +220,23 @@ def compute_groups_and_themes(df: pd.DataFrame, closes: pd.DataFrame):
         g_wk = float(wk_ret[tickers].median())
         g_prior = float(prior_wk_ret[tickers].median())
         g_abv20 = float(above20_now[tickers].mean() * 100)
+        g_abv20_prev = float(above20_5d_ago[tickers].mean() * 100)
         g_abv50 = float(above50_now[tickers].mean() * 100)
         g_abv50_prev = float(above50_5d_ago[tickers].mean() * 100)
         g_rs = float(rs_now[tickers].median())
         g_rs_prev = float(rs_prev[tickers].median())
+        g_vol_ratio = float(vol_ratio_series[tickers].median())
 
         # Days of strength: group median daily return > universe median + 0.25%
         g_daily_med = daily_ret[tickers].median(axis=1)
         strong_days = g_daily_med > (univ_med_daily + 0.0025)
         dos_last20 = int(strong_days.iloc[-20:].sum())
         dos_prev20 = int(strong_days.iloc[-40:-20].sum())
+
+        # Rotation score: combines 5-day RS velocity, 20-DMA breadth thrust, and volume expansion
+        rs_chg = round(g_rs - g_rs_prev)
+        abv20_chg = round(g_abv20 - g_abv20_prev)
+        rot_score = rs_chg + (0.5 * abv20_chg) + ((g_vol_ratio - 1.0) * 15.0)
 
         # Build constituent stock details for clickable drawer
         stocks_list = []
@@ -242,10 +259,13 @@ def compute_groups_and_themes(df: pd.DataFrame, closes: pd.DataFrame):
             "Week": g_wk,
             "Prior": g_prior,
             "Above20": round(g_abv20),
+            "Above20_Chg": abv20_chg,
             "Above50": round(g_abv50),
             "Above50_Chg": round(g_abv50 - g_abv50_prev),
             "Median_RS": round(g_rs),
-            "RS_Chg": round(g_rs - g_rs_prev),
+            "RS_Chg": rs_chg,
+            "Vol_Ratio": round(g_vol_ratio, 2),
+            "Rot_Score": rot_score,
             "DOS_Last20": dos_last20,
             "DOS_Prev20": dos_prev20,
             "Stocks": len(tickers),
@@ -256,6 +276,10 @@ def compute_groups_and_themes(df: pd.DataFrame, closes: pd.DataFrame):
     gdf["Rank_Now"] = gdf["Median_RS"].rank(ascending=False, method="min").astype(int)
     gdf["Rank_Prev"] = (gdf["Median_RS"] - gdf["RS_Chg"]).rank(ascending=False, method="min").astype(int)
     gdf = gdf.sort_values("Week", ascending=False).reset_index(drop=True)
+
+    # Rotation Radar: Top 5 Rotating IN vs Top 5 Rotating OUT
+    rot_in = gdf.sort_values(["Rot_Score", "RS_Chg"], ascending=[False, False]).head(5)
+    rot_out = gdf.sort_values(["Rot_Score", "RS_Chg"], ascending=[True, True]).head(5)
 
     # Strong themes: showing strength on more days in last 20 than prior 20
     strong_themes = (
@@ -273,7 +297,7 @@ def compute_groups_and_themes(df: pd.DataFrame, closes: pd.DataFrame):
         sub = sub.sort_values("Week", ascending=False).head(5)
         top_movers.append((row["Theme"], sub))
 
-    return gdf, strong_themes, top_movers, group_stocks_map
+    return gdf, strong_themes, top_movers, group_stocks_map, rot_in, rot_out
 
 
 # ==============================================================================
@@ -285,9 +309,40 @@ def fmt_pct(v):
     return f'<span class="{cls}">{sign}{v:.1f}%</span>'
 
 
-def render_html(idx_df, breadth, gdf, strong_themes, top_movers, group_stocks_map, as_of_date):
+def render_html(idx_df, breadth, gdf, strong_themes, top_movers, group_stocks_map, rot_in, rot_out, as_of_date):
     ms_row = idx_df.iloc[0]
     best_grp = gdf[gdf["Stocks"] >= MIN_GROUP_STOCKS_LEADER].iloc[0]
+
+    # Rotation Radar rows (Money IN & Money OUT — clickable)
+    rot_in_rows = ""
+    for idx, (_, r) in enumerate(rot_in.iterrows()):
+        row_id = f"rot-in-drawer-{idx}"
+        theme_attr = html_mod.escape(r["Theme"], quote=True)
+        rot_in_rows += f"""
+        <tr class="clickable-row" data-theme="{theme_attr}" onclick="toggleDrawer('{row_id}', this.dataset.theme, 'above20')">
+            <td><span class="chevron" id="chev-{row_id}">&#9656;</span> <b>{html_mod.escape(r['Theme'])}</b></td>
+            <td class="pos">{r['RS_Chg']:+d}</td>
+            <td class="{'pos' if r['Above20_Chg']>=0 else 'neg'}">{r['Above20_Chg']:+d}%</td>
+            <td class="right muted">{r['Vol_Ratio']:.2f}x</td>
+        </tr>
+        <tr id="{row_id}" class="drawer-row no-print" style="display:none;">
+            <td colspan="4" class="drawer-cell"></td>
+        </tr>"""
+
+    rot_out_rows = ""
+    for idx, (_, r) in enumerate(rot_out.iterrows()):
+        row_id = f"rot-out-drawer-{idx}"
+        theme_attr = html_mod.escape(r["Theme"], quote=True)
+        rot_out_rows += f"""
+        <tr class="clickable-row" data-theme="{theme_attr}" onclick="toggleDrawer('{row_id}', this.dataset.theme, 'all')">
+            <td><span class="chevron" id="chev-{row_id}">&#9656;</span> <b>{html_mod.escape(r['Theme'])}</b></td>
+            <td class="neg">{r['RS_Chg']:+d}</td>
+            <td class="{'pos' if r['Above20_Chg']>=0 else 'neg'}">{r['Above20_Chg']:+d}%</td>
+            <td class="right muted">{r['Vol_Ratio']:.2f}x</td>
+        </tr>
+        <tr id="{row_id}" class="drawer-row no-print" style="display:none;">
+            <td colspan="4" class="drawer-cell"></td>
+        </tr>"""
 
     # Strong themes rows (clickable)
     st_rows = ""
@@ -395,7 +450,9 @@ def render_html(idx_df, breadth, gdf, strong_themes, top_movers, group_stocks_ma
   h1 {{ font-size:30px; margin:6px 0 10px; color:#ffffff; }}
   h2 {{ font-size:18px; margin:0 0 6px; color:#ffffff; }}
   .sub {{ color:#9ca3af; font-size:13px; margin-bottom:18px; }}
+  .grid-2 {{ display:grid; grid-template-columns:repeat(2,1fr); gap:14px; margin:16px 0; }}
   .grid-3 {{ display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin:18px 0; }}
+  @media (max-width: 720px) {{ .grid-2, .grid-3 {{ grid-template-columns:1fr; }} }}
   .card {{ background:#13151a; border:1px solid #222630; border-radius:8px; padding:16px; margin-bottom:16px; }}
   .card-title {{ font-size:11px; letter-spacing:1.1px; color:#9ca3af; text-transform:uppercase; margin-bottom:8px; }}
   .kpi {{ font-size:20px; font-weight:700; color:#fff; }}
@@ -420,6 +477,8 @@ def render_html(idx_df, breadth, gdf, strong_themes, top_movers, group_stocks_ma
   .top-bar {{ display:flex; justify-content:space-between; align-items:center; gap:12px; }}
   .pdf-btn {{ display:inline-block; background:#22c55e; color:#0b0c0e; font-weight:700; font-size:12px; padding:7px 14px; border-radius:6px; text-decoration:none; letter-spacing:0.4px; }}
   .pdf-btn:hover {{ background:#16a34a; }}
+  .rot-badge-in {{ display:inline-block; font-size:10px; font-weight:700; padding:2px 7px; border-radius:4px; background:rgba(34,197,94,0.15); color:#22c55e; letter-spacing:0.6px; margin-bottom:4px; }}
+  .rot-badge-out {{ display:inline-block; font-size:10px; font-weight:700; padding:2px 7px; border-radius:4px; background:rgba(239,68,68,0.15); color:#ef4444; letter-spacing:0.6px; margin-bottom:4px; }}
 
   /* Clickable rows & expandable stock drawer */
   .clickable-row {{ cursor:pointer; transition:background 0.12s ease; }}
@@ -479,6 +538,27 @@ def render_html(idx_df, breadth, gdf, strong_themes, top_movers, group_stocks_ma
       <div class="card-title">MIDSMALL 400 VS 20-DMA</div>
       <div class="kpi">{fmt_pct(ms_row['Gap'])}</div>
       <div class="muted small">{ms_row['Close']:,.1f} vs {ms_row['DMA20']:,.1f} &middot; {ms_row['Streak']}</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Rotation Radar</h2>
+    <div class="muted small">Early sector rotation scored by 5-day RS velocity, 20-DMA breadth thrust, and 5D/20D volume ratio &middot; Click any group to inspect stocks</div>
+    <div class="grid-2" style="margin-bottom:0;">
+      <div>
+        <div class="rot-badge-in">MONEY ROTATING IN (ACCUMULATION)</div>
+        <table>
+          <thead><tr><th>Group</th><th>5D RS</th><th>20D Brd</th><th class="right">Vol</th></tr></thead>
+          <tbody>{rot_in_rows}</tbody>
+        </table>
+      </div>
+      <div>
+        <div class="rot-badge-out">MONEY ROTATING OUT (DISTRIBUTION)</div>
+        <table>
+          <thead><tr><th>Group</th><th>5D RS</th><th>20D Brd</th><th class="right">Vol</th></tr></thead>
+          <tbody>{rot_out_rows}</tbody>
+        </table>
+      </div>
     </div>
   </div>
 
@@ -638,14 +718,16 @@ function copyTV(btn, text) {{
 
 def main():
     df = load_database(EXCEL_PATH)
-    stock_closes = fetch_closes(df["YF_Ticker"].tolist())
-    idx_closes = fetch_closes(list(INDICES.values()))
+    stock_closes, stock_volumes = fetch_ohlcv(df["YF_Ticker"].tolist())
+    idx_closes, _ = fetch_ohlcv(list(INDICES.values()))
 
     as_of_date = stock_closes.index[-1].strftime("%d %b %Y").upper()
     idx_df = compute_index_metrics(idx_closes, stock_closes)
     breadth = compute_breadth(stock_closes)
-    gdf, strong_themes, top_movers, group_stocks_map = compute_groups_and_themes(df, stock_closes)
-    render_html(idx_df, breadth, gdf, strong_themes, top_movers, group_stocks_map, as_of_date)
+    gdf, strong_themes, top_movers, group_stocks_map, rot_in, rot_out = compute_groups_and_themes(
+        df, stock_closes, stock_volumes
+    )
+    render_html(idx_df, breadth, gdf, strong_themes, top_movers, group_stocks_map, rot_in, rot_out, as_of_date)
 
 
 if __name__ == "__main__":
