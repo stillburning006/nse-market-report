@@ -674,7 +674,10 @@ function renderDrawer(rowId, filterMode) {{
       }}).join('')
     : '<span class="muted small">No stocks in this group match the selected filter.</span>';
 
-  const tvString = filtered.map(s => 'NSE:' + s.symbol).join(',');
+  const tvString = filtered.length
+    ? '###' + themeName + '\\n' + filtered.map(s => 'NSE:' + s.symbol).join('\\n')
+    : '';
+  row.dataset.tv = tvString;
 
   cell.innerHTML = `
     <div class="drawer-header">
@@ -686,14 +689,15 @@ function renderDrawer(rowId, filterMode) {{
         <button class="filter-btn ${{filterMode === 'above50' ? 'active' : ''}}" onclick="event.stopPropagation(); renderDrawer('${{rowId}}', 'above50')">Above 50-DMA</button>
         <button class="filter-btn ${{filterMode === 'rs80' ? 'active' : ''}}" onclick="event.stopPropagation(); renderDrawer('${{rowId}}', 'rs80')">RS &ge; 80</button>
         <button class="filter-btn ${{filterMode === 'all' ? 'active' : ''}}" onclick="event.stopPropagation(); renderDrawer('${{rowId}}', 'all')">All (${{stocks.length}})</button>
-        <button class="copy-btn" onclick="event.stopPropagation(); copyTV(this, '${{tvString}}')">Copy TV</button>
+        <button class="copy-btn" onclick="event.stopPropagation(); copyTV(this, '${{rowId}}')">Copy TV</button>
       </div>
     </div>
     <div class="pill-grid">${{pillsHtml}}</div>
   `;
 }}
 
-function copyTV(btn, text) {{
+function copyTV(btn, rowId) {{
+  const text = document.getElementById(rowId)?.dataset.tv || '';
   if (!text) return;
   navigator.clipboard.writeText(text).then(() => {{
     const orig = btn.textContent;
