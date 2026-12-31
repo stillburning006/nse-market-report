@@ -675,7 +675,7 @@ function renderDrawer(rowId, filterMode) {{
     : '<span class="muted small">No stocks in this group match the selected filter.</span>';
 
   const tvString = filtered.length
-    ? '###' + themeName + '\\n' + filtered.map(s => 'NSE:' + s.symbol).join('\\n')
+    ? '###' + themeName.replace(/,/g, '') + ',' + filtered.map(s => 'NSE:' + s.symbol).join(',')
     : '';
   row.dataset.tv = tvString;
 
