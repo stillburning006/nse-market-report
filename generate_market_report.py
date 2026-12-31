@@ -262,6 +262,7 @@ def compute_groups_and_themes(df: pd.DataFrame, closes: pd.DataFrame, volumes: p
             "Above20_Chg": abv20_chg,
             "Above50": round(g_abv50),
             "Above50_Chg": round(g_abv50 - g_abv50_prev),
+            "Prev_RS": round(g_rs_prev),
             "Median_RS": round(g_rs),
             "RS_Chg": rs_chg,
             "Vol_Ratio": round(g_vol_ratio, 2),
@@ -277,9 +278,9 @@ def compute_groups_and_themes(df: pd.DataFrame, closes: pd.DataFrame, volumes: p
     gdf["Rank_Prev"] = (gdf["Median_RS"] - gdf["RS_Chg"]).rank(ascending=False, method="min").astype(int)
     gdf = gdf.sort_values("Week", ascending=False).reset_index(drop=True)
 
-    # Rotation Radar: Top 5 Rotating IN vs Top 5 Rotating OUT
-    rot_in = gdf.sort_values(["Rot_Score", "RS_Chg"], ascending=[False, False]).head(5)
-    rot_out = gdf.sort_values(["Rot_Score", "RS_Chg"], ascending=[True, True]).head(5)
+    # Rotation Radar: Top 10 Rotating IN vs Top 10 Rotating OUT
+    rot_in = gdf.sort_values(["Rot_Score", "RS_Chg"], ascending=[False, False]).head(10)
+    rot_out = gdf.sort_values(["Rot_Score", "RS_Chg"], ascending=[True, True]).head(10)
 
     # Strong themes: showing strength on more days in last 20 than prior 20
     strong_themes = (
@@ -313,7 +314,7 @@ def render_html(idx_df, breadth, gdf, strong_themes, top_movers, group_stocks_ma
     ms_row = idx_df.iloc[0]
     best_grp = gdf[gdf["Stocks"] >= MIN_GROUP_STOCKS_LEADER].iloc[0]
 
-    # Rotation Radar rows (Money IN & Money OUT — clickable)
+    # Rotation Radar rows (Top 10 Money IN & Top 10 Money OUT — clickable)
     rot_in_rows = ""
     for idx, (_, r) in enumerate(rot_in.iterrows()):
         row_id = f"rot-in-drawer-{idx}"
@@ -321,12 +322,13 @@ def render_html(idx_df, breadth, gdf, strong_themes, top_movers, group_stocks_ma
         rot_in_rows += f"""
         <tr class="clickable-row" data-theme="{theme_attr}" onclick="toggleDrawer('{row_id}', this.dataset.theme, 'above20')">
             <td><span class="chevron" id="chev-{row_id}">&#9656;</span> <b>{html_mod.escape(r['Theme'])}</b></td>
+            <td class="muted">{r['Prev_RS']} &rarr; <b style="color:#fff;">{r['Median_RS']}</b></td>
             <td class="pos">{r['RS_Chg']:+d}</td>
             <td class="{'pos' if r['Above20_Chg']>=0 else 'neg'}">{r['Above20_Chg']:+d}%</td>
             <td class="right muted">{r['Vol_Ratio']:.2f}x</td>
         </tr>
         <tr id="{row_id}" class="drawer-row no-print" style="display:none;">
-            <td colspan="4" class="drawer-cell"></td>
+            <td colspan="5" class="drawer-cell"></td>
         </tr>"""
 
     rot_out_rows = ""
@@ -336,12 +338,13 @@ def render_html(idx_df, breadth, gdf, strong_themes, top_movers, group_stocks_ma
         rot_out_rows += f"""
         <tr class="clickable-row" data-theme="{theme_attr}" onclick="toggleDrawer('{row_id}', this.dataset.theme, 'all')">
             <td><span class="chevron" id="chev-{row_id}">&#9656;</span> <b>{html_mod.escape(r['Theme'])}</b></td>
+            <td class="muted">{r['Prev_RS']} &rarr; <b style="color:#fff;">{r['Median_RS']}</b></td>
             <td class="neg">{r['RS_Chg']:+d}</td>
             <td class="{'pos' if r['Above20_Chg']>=0 else 'neg'}">{r['Above20_Chg']:+d}%</td>
             <td class="right muted">{r['Vol_Ratio']:.2f}x</td>
         </tr>
         <tr id="{row_id}" class="drawer-row no-print" style="display:none;">
-            <td colspan="4" class="drawer-cell"></td>
+            <td colspan="5" class="drawer-cell"></td>
         </tr>"""
 
     # Strong themes rows (clickable)
@@ -445,14 +448,14 @@ def render_html(idx_df, breadth, gdf, strong_themes, top_movers, group_stocks_ma
 <title>Weekly Market Report - {as_of_date}</title>
 <style>
   body {{ background:#0b0c0e; color:#e5e7eb; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; margin:0; padding:28px; line-height:1.5; }}
-  .container {{ max-width:900px; margin:0 auto; }}
+  .container {{ max-width:960px; margin:0 auto; }}
   .kicker {{ font-size:11px; letter-spacing:1.4px; color:#9ca3af; text-transform:uppercase; }}
   h1 {{ font-size:30px; margin:6px 0 10px; color:#ffffff; }}
   h2 {{ font-size:18px; margin:0 0 6px; color:#ffffff; }}
   .sub {{ color:#9ca3af; font-size:13px; margin-bottom:18px; }}
   .grid-2 {{ display:grid; grid-template-columns:repeat(2,1fr); gap:14px; margin:16px 0; }}
   .grid-3 {{ display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin:18px 0; }}
-  @media (max-width: 720px) {{ .grid-2, .grid-3 {{ grid-template-columns:1fr; }} }}
+  @media (max-width: 760px) {{ .grid-2, .grid-3 {{ grid-template-columns:1fr; }} }}
   .card {{ background:#13151a; border:1px solid #222630; border-radius:8px; padding:16px; margin-bottom:16px; }}
   .card-title {{ font-size:11px; letter-spacing:1.1px; color:#9ca3af; text-transform:uppercase; margin-bottom:8px; }}
   .kpi {{ font-size:20px; font-weight:700; color:#fff; }}
@@ -542,20 +545,20 @@ def render_html(idx_df, breadth, gdf, strong_themes, top_movers, group_stocks_ma
   </div>
 
   <div class="card">
-    <h2>Rotation Radar</h2>
+    <h2>Rotation Radar (Top 10)</h2>
     <div class="muted small">Early sector rotation scored by 5-day RS velocity, 20-DMA breadth thrust, and 5D/20D volume ratio &middot; Click any group to inspect stocks</div>
     <div class="grid-2" style="margin-bottom:0;">
       <div>
         <div class="rot-badge-in">MONEY ROTATING IN (ACCUMULATION)</div>
         <table>
-          <thead><tr><th>Group</th><th>5D RS</th><th>20D Brd</th><th class="right">Vol</th></tr></thead>
+          <thead><tr><th>Group</th><th>RS (5D&rarr;Now)</th><th>5D RS</th><th>20D Brd</th><th class="right">Vol</th></tr></thead>
           <tbody>{rot_in_rows}</tbody>
         </table>
       </div>
       <div>
         <div class="rot-badge-out">MONEY ROTATING OUT (DISTRIBUTION)</div>
         <table>
-          <thead><tr><th>Group</th><th>5D RS</th><th>20D Brd</th><th class="right">Vol</th></tr></thead>
+          <thead><tr><th>Group</th><th>RS (5D&rarr;Now)</th><th>5D RS</th><th>20D Brd</th><th class="right">Vol</th></tr></thead>
           <tbody>{rot_out_rows}</tbody>
         </table>
       </div>
@@ -697,7 +700,8 @@ function renderDrawer(rowId, filterMode) {{
 }}
 
 function copyTV(btn, rowId) {{
-  const text = document.getElementById(rowId)?.dataset.tv || '';
+  const row = document.getElementById(rowId);
+  const text = row?.dataset.tv || '';
   if (!text) return;
 
   const markCopied = () => {{
@@ -706,30 +710,29 @@ function copyTV(btn, rowId) {{
     setTimeout(() => btn.textContent = orig, 1400);
   }};
 
-  const fallbackCopy = () => {{
-    const ta = document.createElement('textarea');
-    ta.value = text;
-    ta.style.position = 'fixed';
-    ta.style.opacity = '0';
-    document.body.appendChild(ta);
-    ta.focus();
-    ta.select();
-    try {{
-      if (document.execCommand('copy')) {{
-        markCopied();
-      }} else {{
-        window.prompt('Press Ctrl+C, then Enter:', text);
-      }}
-    }} catch (e) {{
-      window.prompt('Press Ctrl+C, then Enter:', text);
+  const showInlineBox = () => {{
+    const cell = row.querySelector('.drawer-cell');
+    let box = cell.querySelector('.tv-copy-box');
+    if (!box) {{
+      box = document.createElement('input');
+      box.type = 'text';
+      box.readOnly = true;
+      box.className = 'tv-copy-box';
+      box.style.cssText = 'width:100%;margin-top:10px;padding:7px 10px;background:#0b0c0e;color:#22c55e;border:1px solid #22c55e;border-radius:6px;font-size:12px;font-family:monospace;outline:none;';
+      box.onclick = (e) => {{ e.stopPropagation(); box.select(); }};
+      cell.appendChild(box);
     }}
-    document.body.removeChild(ta);
+    box.value = text;
+    box.focus();
+    box.select();
+    btn.textContent = 'Press Ctrl+C';
+    setTimeout(() => btn.textContent = 'Copy TV', 2500);
   }};
 
-  if (navigator.clipboard && window.isSecureContext) {{
-    navigator.clipboard.writeText(text).then(markCopied).catch(fallbackCopy);
+  if (navigator.clipboard && window.isSecureContext && window.self === window.top) {{
+    navigator.clipboard.writeText(text).then(markCopied).catch(showInlineBox);
   }} else {{
-    fallbackCopy();
+    showInlineBox();
   }}
 }}
 </script>
