@@ -282,9 +282,9 @@ def compute_groups_and_themes(df: pd.DataFrame, closes: pd.DataFrame, volumes: p
     gdf["Rank_Prev"] = (gdf["Median_RS"] - gdf["RS_Chg"]).rank(ascending=False, method="min").astype(int)
     gdf = gdf.sort_values("Week", ascending=False).reset_index(drop=True)
 
-    # Rotation Radar: Top 10 Rotating IN vs Top 10 Rotating OUT
-    rot_in = gdf.sort_values(["Rot_Score", "RS_Chg"], ascending=[False, False]).head(10)
-    rot_out = gdf.sort_values(["Rot_Score", "RS_Chg"], ascending=[True, True]).head(10)
+    # Rotation Radar: All groups partitioned cleanly into Rotating IN (>= 0) vs Rotating OUT (< 0)
+    rot_in = gdf[gdf["Rot_Score"] >= 0].sort_values(["Rot_Score", "RS_Chg"], ascending=[False, False])
+    rot_out = gdf[gdf["Rot_Score"] < 0].sort_values(["Rot_Score", "RS_Chg"], ascending=[True, True])
 
     # Strong themes: showing strength on more days in last 20 than prior 20
     strong_themes = (
@@ -318,20 +318,23 @@ def render_html(idx_df, breadth, gdf, strong_themes, top_movers, group_stocks_ma
     ms_row = idx_df.iloc[0]
     best_grp = gdf[gdf["Stocks"] >= MIN_GROUP_STOCKS_LEADER].iloc[0]
 
-    # Rotation Radar rows (Top 10 Money IN & Top 10 Money OUT — clickable)
+    # Rotation Radar rows (Top 10 visible by default, rest revealed via Show More)
     rot_in_rows = ""
     for idx, (_, r) in enumerate(rot_in.iterrows()):
         row_id = f"rot-in-drawer-{idx}"
         theme_attr = html_mod.escape(r["Theme"], quote=True)
+        extra_cls = " rot-extra-row" if idx >= 10 else ""
+        extra_style = ' style="display:none;"' if idx >= 10 else ""
+        drawer_extra_cls = " rot-extra-drawer" if idx >= 10 else ""
         rot_in_rows += f"""
-        <tr class="clickable-row" data-theme="{theme_attr}" onclick="toggleDrawer('{row_id}', this.dataset.theme, 'above20')">
+        <tr class="clickable-row{extra_cls}"{extra_style} data-theme="{theme_attr}" onclick="toggleDrawer('{row_id}', this.dataset.theme, 'above20')">
             <td><span class="chevron" id="chev-{row_id}">&#9656;</span> <b>{html_mod.escape(r['Theme'])}</b></td>
             <td class="muted" style="white-space:nowrap;">{r['RS_10D']} &rarr; {r['Prev_RS']} &rarr; <b style="color:#fff;">{r['Median_RS']}</b></td>
-            <td class="pos">{r['RS_Chg']:+d}</td>
+            <td class="{'pos' if r['RS_Chg']>=0 else 'neg'}">{r['RS_Chg']:+d}</td>
             <td class="{'pos' if r['Above20_Chg']>=0 else 'neg'}">{r['Above20_Chg']:+d}%</td>
             <td class="right muted">{r['Vol_Ratio']:.2f}x</td>
         </tr>
-        <tr id="{row_id}" class="drawer-row no-print" style="display:none;">
+        <tr id="{row_id}" class="drawer-row no-print{drawer_extra_cls}" style="display:none;">
             <td colspan="5" class="drawer-cell"></td>
         </tr>"""
 
@@ -339,17 +342,29 @@ def render_html(idx_df, breadth, gdf, strong_themes, top_movers, group_stocks_ma
     for idx, (_, r) in enumerate(rot_out.iterrows()):
         row_id = f"rot-out-drawer-{idx}"
         theme_attr = html_mod.escape(r["Theme"], quote=True)
+        extra_cls = " rot-extra-row" if idx >= 10 else ""
+        extra_style = ' style="display:none;"' if idx >= 10 else ""
+        drawer_extra_cls = " rot-extra-drawer" if idx >= 10 else ""
         rot_out_rows += f"""
-        <tr class="clickable-row" data-theme="{theme_attr}" onclick="toggleDrawer('{row_id}', this.dataset.theme, 'all')">
+        <tr class="clickable-row{extra_cls}"{extra_style} data-theme="{theme_attr}" onclick="toggleDrawer('{row_id}', this.dataset.theme, 'all')">
             <td><span class="chevron" id="chev-{row_id}">&#9656;</span> <b>{html_mod.escape(r['Theme'])}</b></td>
             <td class="muted" style="white-space:nowrap;">{r['RS_10D']} &rarr; {r['Prev_RS']} &rarr; <b style="color:#fff;">{r['Median_RS']}</b></td>
-            <td class="neg">{r['RS_Chg']:+d}</td>
+            <td class="{'pos' if r['RS_Chg']>=0 else 'neg'}">{r['RS_Chg']:+d}</td>
             <td class="{'pos' if r['Above20_Chg']>=0 else 'neg'}">{r['Above20_Chg']:+d}%</td>
             <td class="right muted">{r['Vol_Ratio']:.2f}x</td>
         </tr>
-        <tr id="{row_id}" class="drawer-row no-print" style="display:none;">
+        <tr id="{row_id}" class="drawer-row no-print{drawer_extra_cls}" style="display:none;">
             <td colspan="5" class="drawer-cell"></td>
         </tr>"""
+
+    extra_count = max(0, len(rot_in) - 10) + max(0, len(rot_out) - 10)
+    more_label = f"Show More (+{extra_count} Groups) &#9662;"
+    rot_more_btn = (
+        f'<div class="rot-more-wrap no-print">'
+        f'<button class="rot-more-btn" data-expanded="false" data-more-label="{more_label}" '
+        f'onclick="toggleRotationMore(this)">{more_label}</button></div>'
+        if extra_count > 0 else ""
+    )
 
     # Strong themes rows (clickable)
     st_rows = ""
@@ -486,6 +501,9 @@ def render_html(idx_df, breadth, gdf, strong_themes, top_movers, group_stocks_ma
   .pdf-btn:hover {{ background:#16a34a; }}
   .rot-badge-in {{ display:inline-block; font-size:10px; font-weight:700; padding:2px 7px; border-radius:4px; background:rgba(34,197,94,0.15); color:#22c55e; letter-spacing:0.6px; margin-bottom:4px; }}
   .rot-badge-out {{ display:inline-block; font-size:10px; font-weight:700; padding:2px 7px; border-radius:4px; background:rgba(239,68,68,0.15); color:#ef4444; letter-spacing:0.6px; margin-bottom:4px; }}
+  .rot-more-wrap {{ text-align:center; margin-top:14px; padding-top:10px; border-top:1px solid #1b1e26; }}
+  .rot-more-btn {{ background:#161922; color:#e5e7eb; border:1px solid #2d3340; border-radius:6px; padding:7px 18px; font-size:12px; font-weight:600; cursor:pointer; transition:all 0.15s ease; }}
+  .rot-more-btn:hover {{ background:#1f2430; border-color:#22c55e; color:#22c55e; }}
 
   /* Clickable rows & expandable stock drawer */
   .clickable-row {{ cursor:pointer; transition:background 0.12s ease; }}
@@ -549,24 +567,25 @@ def render_html(idx_df, breadth, gdf, strong_themes, top_movers, group_stocks_ma
   </div>
 
   <div class="card">
-    <h2>Rotation Radar (Top 10)</h2>
+    <h2>Rotation Radar</h2>
     <div class="muted small">Early sector rotation scored by 5-day RS velocity, 20-DMA breadth thrust, and 5D/20D volume ratio &middot; Click any group to inspect stocks</div>
     <div class="grid-2" style="margin-bottom:0;">
       <div>
-        <div class="rot-badge-in">MONEY ROTATING IN (ACCUMULATION)</div>
+        <div class="rot-badge-in">MONEY ROTATING IN (ACCUMULATION &middot; {len(rot_in)})</div>
         <table>
           <thead><tr><th>Group</th><th>RS (10D&rarr;5D&rarr;Now)</th><th>5D RS</th><th>20D Brd</th><th class="right">Vol</th></tr></thead>
           <tbody>{rot_in_rows}</tbody>
         </table>
       </div>
       <div>
-        <div class="rot-badge-out">MONEY ROTATING OUT (DISTRIBUTION)</div>
+        <div class="rot-badge-out">MONEY ROTATING OUT (DISTRIBUTION &middot; {len(rot_out)})</div>
         <table>
           <thead><tr><th>Group</th><th>RS (10D&rarr;5D&rarr;Now)</th><th>5D RS</th><th>20D Brd</th><th class="right">Vol</th></tr></thead>
           <tbody>{rot_out_rows}</tbody>
         </table>
       </div>
     </div>
+    {rot_more_btn}
   </div>
 
   <div class="card">
@@ -625,6 +644,23 @@ def render_html(idx_df, breadth, gdf, strong_themes, top_movers, group_stocks_ma
 
 <script>
 const GROUP_STOCKS = {group_stocks_json};
+
+function toggleRotationMore(btn) {{
+  const expanded = btn.dataset.expanded === 'true';
+  document.querySelectorAll('.rot-extra-row').forEach(tr => {{
+    tr.style.display = expanded ? 'none' : '';
+  }});
+  if (expanded) {{
+    document.querySelectorAll('.rot-extra-drawer').forEach(tr => {{
+      tr.style.display = 'none';
+    }});
+    document.querySelectorAll('.rot-extra-row .chevron').forEach(ch => {{
+      ch.classList.remove('open');
+    }});
+  }}
+  btn.dataset.expanded = expanded ? 'false' : 'true';
+  btn.innerHTML = expanded ? btn.dataset.moreLabel : 'Show Less &#9652;';
+}}
 
 function toggleDrawer(rowId, themeName, defaultFilter) {{
   const row = document.getElementById(rowId);
