@@ -5,12 +5,14 @@ Replicates the Manas Arora Weekly Market Report layout using NSE_CHARTSMAZE.xlsx
 and live daily OHLCV data via yfinance.
 
 Outputs:
-  - MARKET_REPORT.html (dark-themed interactive/printable report)
-  - MARKET_REPORT.pdf  (optional, if weasyprint is installed)
+- index.html (dark-themed interactive/printable report)
+- MARKET_REPORT.pdf  (optional, if weasyprint is installed)
 """
 
 import os
 import sys
+import json
+import html as html_mod
 import warnings
 from datetime import datetime, timedelta
 import numpy as np
@@ -198,6 +200,8 @@ def compute_groups_and_themes(df: pd.DataFrame, closes: pd.DataFrame):
     univ_med_daily = daily_ret.median(axis=1)
 
     group_rows = []
+    group_stocks_map = {}
+
     for ind, grp in df.groupby("Basic Industry"):
         tickers = [t for t in grp["YF_Ticker"] if t in closes.columns]
         if len(tickers) < MIN_GROUP_STOCKS_SHOW:
@@ -216,6 +220,22 @@ def compute_groups_and_themes(df: pd.DataFrame, closes: pd.DataFrame):
         strong_days = g_daily_med > (univ_med_daily + 0.0025)
         dos_last20 = int(strong_days.iloc[-20:].sum())
         dos_prev20 = int(strong_days.iloc[-40:-20].sum())
+
+        # Build constituent stock details for clickable drawer
+        stocks_list = []
+        for t in tickers:
+            sym = t.replace(".NS", "")
+            rs_val = int(round(float(rs_now[t]))) if pd.notna(rs_now[t]) else 0
+            wk_val = round(float(wk_ret[t]), 1) if pd.notna(wk_ret[t]) else 0.0
+            stocks_list.append({
+                "symbol": sym,
+                "rs": rs_val,
+                "wk": wk_val,
+                "above20": bool(above20_now[t]) if pd.notna(above20_now[t]) else False,
+                "above50": bool(above50_now[t]) if pd.notna(above50_now[t]) else False,
+            })
+        stocks_list.sort(key=lambda x: (-x["rs"], -x["wk"]))
+        group_stocks_map[ind] = stocks_list
 
         group_rows.append({
             "Theme": ind,
@@ -253,7 +273,7 @@ def compute_groups_and_themes(df: pd.DataFrame, closes: pd.DataFrame):
         sub = sub.sort_values("Week", ascending=False).head(5)
         top_movers.append((row["Theme"], sub))
 
-    return gdf, strong_themes, top_movers
+    return gdf, strong_themes, top_movers, group_stocks_map
 
 
 # ==============================================================================
@@ -265,20 +285,25 @@ def fmt_pct(v):
     return f'<span class="{cls}">{sign}{v:.1f}%</span>'
 
 
-def render_html(idx_df, breadth, gdf, strong_themes, top_movers, as_of_date):
+def render_html(idx_df, breadth, gdf, strong_themes, top_movers, group_stocks_map, as_of_date):
     ms_row = idx_df.iloc[0]
     best_grp = gdf[gdf["Stocks"] >= MIN_GROUP_STOCKS_LEADER].iloc[0]
 
-    # Strong themes rows
+    # Strong themes rows (clickable)
     st_rows = ""
-    for _, r in strong_themes.iterrows():
+    for idx, (_, r) in enumerate(strong_themes.iterrows()):
+        row_id = f"st-drawer-{idx}"
+        theme_attr = html_mod.escape(r["Theme"], quote=True)
         st_rows += f"""
-        <tr>
-            <td><b>{r['Theme']}</b></td>
+        <tr class="clickable-row" data-theme="{theme_attr}" onclick="toggleDrawer('{row_id}', this.dataset.theme, 'above50')">
+            <td><span class="chevron" id="chev-{row_id}">&#9656;</span> <b>{html_mod.escape(r['Theme'])}</b></td>
             <td>{r['DOS_Last20']} <span class="muted">(was {r['DOS_Prev20']})</span></td>
             <td>{r['Rank_Prev']} &rarr; {r['Rank_Now']}</td>
             <td>{r['Above50']}% <span class="{'pos' if r['Above50_Chg']>=0 else 'neg'}">{r['Above50_Chg']:+d}</span></td>
             <td>{r['Median_RS']} <span class="{'pos' if r['RS_Chg']>=0 else 'neg'}">{r['RS_Chg']:+d}</span></td>
+        </tr>
+        <tr id="{row_id}" class="drawer-row no-print" style="display:none;">
+            <td colspan="5" class="drawer-cell"></td>
         </tr>"""
 
     # Index table rows
@@ -316,13 +341,15 @@ def render_html(idx_df, breadth, gdf, strong_themes, top_movers, as_of_date):
             <td>{r['Above20']}%</td>
         </tr>"""
 
-    # Groups by weekly move
+    # Groups by weekly move (clickable)
     grp_rows = ""
     for i, r in gdf.iterrows():
+        row_id = f"grp-drawer-{i}"
+        theme_attr = html_mod.escape(r["Theme"], quote=True)
         grp_rows += f"""
-        <tr>
+        <tr class="clickable-row" data-theme="{theme_attr}" onclick="toggleDrawer('{row_id}', this.dataset.theme, 'above20')">
             <td class="muted">{i+1}</td>
-            <td><b>{r['Theme']}</b></td>
+            <td><span class="chevron" id="chev-{row_id}">&#9656;</span> <b>{html_mod.escape(r['Theme'])}</b></td>
             <td>{fmt_pct(r['Week'])}</td>
             <td>{fmt_pct(r['Prior'])}</td>
             <td>
@@ -332,6 +359,9 @@ def render_html(idx_df, breadth, gdf, strong_themes, top_movers, as_of_date):
             </td>
             <td class="right">{r['Above20']}%</td>
             <td class="right muted">{r['Stocks']}</td>
+        </tr>
+        <tr id="{row_id}" class="drawer-row no-print" style="display:none;">
+            <td colspan="7" class="drawer-cell"></td>
         </tr>"""
 
     # Top 3 groups movers cards
@@ -351,7 +381,9 @@ def render_html(idx_df, breadth, gdf, strong_themes, top_movers, as_of_date):
             {items}
         </div>"""
 
-    html = f"""<!DOCTYPE html>
+    group_stocks_json = json.dumps(group_stocks_map)
+
+    html_content = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -388,6 +420,29 @@ def render_html(idx_df, breadth, gdf, strong_themes, top_movers, as_of_date):
   .top-bar {{ display:flex; justify-content:space-between; align-items:center; gap:12px; }}
   .pdf-btn {{ display:inline-block; background:#22c55e; color:#0b0c0e; font-weight:700; font-size:12px; padding:7px 14px; border-radius:6px; text-decoration:none; letter-spacing:0.4px; }}
   .pdf-btn:hover {{ background:#16a34a; }}
+
+  /* Clickable rows & expandable stock drawer */
+  .clickable-row {{ cursor:pointer; transition:background 0.12s ease; }}
+  .clickable-row:hover {{ background:rgba(255,255,255,0.04); }}
+  .chevron {{ display:inline-block; width:12px; color:#6b7280; transition:transform 0.15s ease; }}
+  .chevron.open {{ transform:rotate(90deg); color:#22c55e; }}
+  .drawer-cell {{ background:#0e1015; padding:12px 14px !important; border-bottom:1px solid #222630; }}
+  .drawer-header {{ display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; }}
+  .drawer-summary {{ font-size:12.5px; color:#d1d5db; }}
+  .drawer-summary strong {{ color:#22c55e; }}
+  .drawer-controls {{ display:flex; flex-wrap:wrap; gap:6px; align-items:center; }}
+  .filter-btn {{ background:#161922; color:#9ca3af; border:1px solid #262b36; border-radius:5px; padding:3px 9px; font-size:11px; cursor:pointer; }}
+  .filter-btn.active {{ background:rgba(34,197,94,0.16); color:#22c55e; border-color:rgba(34,197,94,0.45); font-weight:600; }}
+  .copy-btn {{ background:#1f2937; color:#e5e7eb; border:1px solid #374151; border-radius:5px; padding:3px 9px; font-size:11px; cursor:pointer; font-weight:600; }}
+  .copy-btn:hover {{ background:#374151; }}
+  .pill-grid {{ display:flex; flex-wrap:wrap; gap:7px; }}
+  .stock-pill {{ display:inline-flex; align-items:center; gap:6px; background:#151821; border:1px solid #262b36; border-radius:6px; padding:5px 9px; font-size:12px; }}
+  .stock-pill.pass {{ border-color:rgba(34,197,94,0.45); background:rgba(34,197,94,0.08); }}
+  .pill-sym {{ font-weight:700; color:#f9fafb; }}
+  .pill-rs {{ font-size:11px; padding:1px 5px; border-radius:4px; background:rgba(56,189,248,0.14); color:#38bdf8; font-weight:600; }}
+  .pill-tag {{ font-size:10px; padding:1px 4px; border-radius:3px; background:rgba(34,197,94,0.16); color:#22c55e; }}
+  .pill-tag.off {{ background:rgba(156,163,175,0.12); color:#6b7280; }}
+
   @page {{ size: A4; margin: 10mm; }}
   @media print {{
     body {{ -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; background:#0b0c0e !important; padding:0; }}
@@ -429,7 +484,7 @@ def render_html(idx_df, breadth, gdf, strong_themes, top_movers, as_of_date):
 
   <div class="card">
     <h2>Strong themes</h2>
-    <div class="muted small">Groups showing strength on more days in the last 20 sessions than in the 20 before</div>
+    <div class="muted small">Groups showing strength on more days in the last 20 sessions than in the 20 before &middot; Click any group to view stocks</div>
     <table>
       <thead><tr><th>Theme</th><th>Days of Strength (Last 20)</th><th>Rank (5d ago &rarr; Now)</th><th>Above 50-DMA</th><th>Median RS</th></tr></thead>
       <tbody>{st_rows}</tbody>
@@ -462,7 +517,7 @@ def render_html(idx_df, breadth, gdf, strong_themes, top_movers, as_of_date):
 
   <div class="card">
     <h2>Groups by weekly move</h2>
-    <div class="muted small">Median weekly move of universe stocks in each Basic Industry</div>
+    <div class="muted small">Median weekly move of universe stocks in each Basic Industry &middot; Click any group to see which stocks fit the filter</div>
     <table>
       <thead><tr><th>#</th><th>Theme</th><th>Week</th><th>Prior</th><th>Above 20-DMA</th><th class="right">%</th><th class="right">Stocks</th></tr></thead>
       <tbody>{grp_rows}</tbody>
@@ -480,10 +535,97 @@ def render_html(idx_df, breadth, gdf, strong_themes, top_movers, as_of_date):
     </ul>
   </div>
 </div>
+
+<script>
+const GROUP_STOCKS = {group_stocks_json};
+
+function toggleDrawer(rowId, themeName, defaultFilter) {{
+  const row = document.getElementById(rowId);
+  const chev = document.getElementById('chev-' + rowId);
+  if (!row) return;
+
+  const isOpen = row.style.display !== 'none';
+  if (isOpen) {{
+    row.style.display = 'none';
+    if (chev) chev.classList.remove('open');
+    return;
+  }}
+
+  row.dataset.theme = themeName;
+  row.style.display = 'table-row';
+  if (chev) chev.classList.add('open');
+  renderDrawer(rowId, defaultFilter);
+}}
+
+function renderDrawer(rowId, filterMode) {{
+  const row = document.getElementById(rowId);
+  const themeName = row.dataset.theme;
+  const cell = row.querySelector('.drawer-cell');
+  const stocks = GROUP_STOCKS[themeName] || [];
+
+  const filtered = stocks.filter(s => {{
+    if (filterMode === 'above20') return s.above20;
+    if (filterMode === 'above50') return s.above50;
+    if (filterMode === 'rs80') return s.rs >= 80;
+    return true;
+  }});
+
+  const labelMap = {{
+    above20: 'above 20-DMA',
+    above50: 'above 50-DMA',
+    rs80: 'with RS >= 80',
+    all: 'all universe stocks'
+  }};
+
+  const pillsHtml = filtered.length
+    ? filtered.map(s => {{
+        const wkCls = s.wk >= 0 ? 'pos' : 'neg';
+        const wkStr = (s.wk >= 0 ? '+' : '') + s.wk.toFixed(1) + '%';
+        const passCls = (s.above20 && s.rs >= 70) ? 'pass' : '';
+        return `
+          <div class="stock-pill ${{passCls}}">
+            <span class="pill-sym">${{s.symbol}}</span>
+            <span class="pill-rs">RS ${{s.rs}}</span>
+            <span class="${{wkCls}}">${{wkStr}}</span>
+            <span class="pill-tag ${{s.above20 ? '' : 'off'}}">20D</span>
+            <span class="pill-tag ${{s.above50 ? '' : 'off'}}">50D</span>
+          </div>
+        `;
+      }}).join('')
+    : '<span class="muted small">No stocks in this group match the selected filter.</span>';
+
+  const tvString = filtered.map(s => 'NSE:' + s.symbol).join(',');
+
+  cell.innerHTML = `
+    <div class="drawer-header">
+      <div class="drawer-summary">
+        <strong>${{filtered.length}}</strong> of ${{stocks.length}} stocks in <b>${{themeName}}</b> (${{labelMap[filterMode]}})
+      </div>
+      <div class="drawer-controls">
+        <button class="filter-btn ${{filterMode === 'above20' ? 'active' : ''}}" onclick="event.stopPropagation(); renderDrawer('${{rowId}}', 'above20')">Above 20-DMA</button>
+        <button class="filter-btn ${{filterMode === 'above50' ? 'active' : ''}}" onclick="event.stopPropagation(); renderDrawer('${{rowId}}', 'above50')">Above 50-DMA</button>
+        <button class="filter-btn ${{filterMode === 'rs80' ? 'active' : ''}}" onclick="event.stopPropagation(); renderDrawer('${{rowId}}', 'rs80')">RS &ge; 80</button>
+        <button class="filter-btn ${{filterMode === 'all' ? 'active' : ''}}" onclick="event.stopPropagation(); renderDrawer('${{rowId}}', 'all')">All (${{stocks.length}})</button>
+        <button class="copy-btn" onclick="event.stopPropagation(); copyTV(this, '${{tvString}}')">Copy TV</button>
+      </div>
+    </div>
+    <div class="pill-grid">${{pillsHtml}}</div>
+  `;
+}}
+
+function copyTV(btn, text) {{
+  if (!text) return;
+  navigator.clipboard.writeText(text).then(() => {{
+    const orig = btn.textContent;
+    btn.textContent = 'Copied!';
+    setTimeout(() => btn.textContent = orig, 1400);
+  }});
+}}
+</script>
 </body>
 </html>"""
     with open(OUTPUT_HTML, "w", encoding="utf-8") as f:
-        f.write(html)
+        f.write(html_content)
     print(f"Saved {OUTPUT_HTML}")
 
     try:
@@ -491,7 +633,7 @@ def render_html(idx_df, breadth, gdf, strong_themes, top_movers, as_of_date):
         HTML(OUTPUT_HTML).write_pdf(OUTPUT_PDF)
         print(f"Saved {OUTPUT_PDF}")
     except Exception:
-        print("Tip: Open MARKET_REPORT.html in Chrome/Edge and press Ctrl+P -> Save as PDF (with Background Graphics enabled).")
+        print("Tip: Open index.html in Chrome/Edge and press Ctrl+P -> Save as PDF (with Background Graphics enabled).")
 
 
 def main():
@@ -502,8 +644,8 @@ def main():
     as_of_date = stock_closes.index[-1].strftime("%d %b %Y").upper()
     idx_df = compute_index_metrics(idx_closes, stock_closes)
     breadth = compute_breadth(stock_closes)
-    gdf, strong_themes, top_movers = compute_groups_and_themes(df, stock_closes)
-    render_html(idx_df, breadth, gdf, strong_themes, top_movers, as_of_date)
+    gdf, strong_themes, top_movers, group_stocks_map = compute_groups_and_themes(df, stock_closes)
+    render_html(idx_df, breadth, gdf, strong_themes, top_movers, group_stocks_map, as_of_date)
 
 
 if __name__ == "__main__":
