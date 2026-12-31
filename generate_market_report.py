@@ -194,11 +194,13 @@ def compute_groups_and_themes(df: pd.DataFrame, closes: pd.DataFrame, volumes: p
     above50_now = closes.iloc[-1] > dma50.iloc[-1]
     above50_5d_ago = closes.iloc[-6] > dma50.iloc[-6]
 
-    # Simple 63-day (3M) RS percentile (1-99)
+    # Simple 63-day (3M) RS percentile (1-99): Now, 5D ago, 10D ago
     ret_63d = (closes.iloc[-1] / closes.iloc[-64] - 1) * 100 if len(closes) >= 64 else wk_ret
     rs_now = ret_63d.rank(pct=True) * 99
     ret_63d_prev = (closes.iloc[-6] / closes.iloc[-69] - 1) * 100 if len(closes) >= 69 else prior_wk_ret
     rs_prev = ret_63d_prev.rank(pct=True) * 99
+    ret_63d_10d = (closes.iloc[-11] / closes.iloc[-74] - 1) * 100 if len(closes) >= 74 else prior_wk_ret
+    rs_10d = ret_63d_10d.rank(pct=True) * 99
 
     # 5-day average volume vs 20-day average volume ratio per stock
     vol_5d = volumes.iloc[-5:].mean()
@@ -225,6 +227,7 @@ def compute_groups_and_themes(df: pd.DataFrame, closes: pd.DataFrame, volumes: p
         g_abv50_prev = float(above50_5d_ago[tickers].mean() * 100)
         g_rs = float(rs_now[tickers].median())
         g_rs_prev = float(rs_prev[tickers].median())
+        g_rs_10d = float(rs_10d[tickers].median())
         g_vol_ratio = float(vol_ratio_series[tickers].median())
 
         # Days of strength: group median daily return > universe median + 0.25%
@@ -262,6 +265,7 @@ def compute_groups_and_themes(df: pd.DataFrame, closes: pd.DataFrame, volumes: p
             "Above20_Chg": abv20_chg,
             "Above50": round(g_abv50),
             "Above50_Chg": round(g_abv50 - g_abv50_prev),
+            "RS_10D": round(g_rs_10d),
             "Prev_RS": round(g_rs_prev),
             "Median_RS": round(g_rs),
             "RS_Chg": rs_chg,
@@ -322,7 +326,7 @@ def render_html(idx_df, breadth, gdf, strong_themes, top_movers, group_stocks_ma
         rot_in_rows += f"""
         <tr class="clickable-row" data-theme="{theme_attr}" onclick="toggleDrawer('{row_id}', this.dataset.theme, 'above20')">
             <td><span class="chevron" id="chev-{row_id}">&#9656;</span> <b>{html_mod.escape(r['Theme'])}</b></td>
-            <td class="muted">{r['Prev_RS']} &rarr; <b style="color:#fff;">{r['Median_RS']}</b></td>
+            <td class="muted" style="white-space:nowrap;">{r['RS_10D']} &rarr; {r['Prev_RS']} &rarr; <b style="color:#fff;">{r['Median_RS']}</b></td>
             <td class="pos">{r['RS_Chg']:+d}</td>
             <td class="{'pos' if r['Above20_Chg']>=0 else 'neg'}">{r['Above20_Chg']:+d}%</td>
             <td class="right muted">{r['Vol_Ratio']:.2f}x</td>
@@ -338,7 +342,7 @@ def render_html(idx_df, breadth, gdf, strong_themes, top_movers, group_stocks_ma
         rot_out_rows += f"""
         <tr class="clickable-row" data-theme="{theme_attr}" onclick="toggleDrawer('{row_id}', this.dataset.theme, 'all')">
             <td><span class="chevron" id="chev-{row_id}">&#9656;</span> <b>{html_mod.escape(r['Theme'])}</b></td>
-            <td class="muted">{r['Prev_RS']} &rarr; <b style="color:#fff;">{r['Median_RS']}</b></td>
+            <td class="muted" style="white-space:nowrap;">{r['RS_10D']} &rarr; {r['Prev_RS']} &rarr; <b style="color:#fff;">{r['Median_RS']}</b></td>
             <td class="neg">{r['RS_Chg']:+d}</td>
             <td class="{'pos' if r['Above20_Chg']>=0 else 'neg'}">{r['Above20_Chg']:+d}%</td>
             <td class="right muted">{r['Vol_Ratio']:.2f}x</td>
@@ -448,14 +452,14 @@ def render_html(idx_df, breadth, gdf, strong_themes, top_movers, group_stocks_ma
 <title>Weekly Market Report - {as_of_date}</title>
 <style>
   body {{ background:#0b0c0e; color:#e5e7eb; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; margin:0; padding:28px; line-height:1.5; }}
-  .container {{ max-width:960px; margin:0 auto; }}
+  .container {{ max-width:980px; margin:0 auto; }}
   .kicker {{ font-size:11px; letter-spacing:1.4px; color:#9ca3af; text-transform:uppercase; }}
   h1 {{ font-size:30px; margin:6px 0 10px; color:#ffffff; }}
   h2 {{ font-size:18px; margin:0 0 6px; color:#ffffff; }}
   .sub {{ color:#9ca3af; font-size:13px; margin-bottom:18px; }}
   .grid-2 {{ display:grid; grid-template-columns:repeat(2,1fr); gap:14px; margin:16px 0; }}
   .grid-3 {{ display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin:18px 0; }}
-  @media (max-width: 760px) {{ .grid-2, .grid-3 {{ grid-template-columns:1fr; }} }}
+  @media (max-width: 820px) {{ .grid-2, .grid-3 {{ grid-template-columns:1fr; }} }}
   .card {{ background:#13151a; border:1px solid #222630; border-radius:8px; padding:16px; margin-bottom:16px; }}
   .card-title {{ font-size:11px; letter-spacing:1.1px; color:#9ca3af; text-transform:uppercase; margin-bottom:8px; }}
   .kpi {{ font-size:20px; font-weight:700; color:#fff; }}
@@ -551,14 +555,14 @@ def render_html(idx_df, breadth, gdf, strong_themes, top_movers, group_stocks_ma
       <div>
         <div class="rot-badge-in">MONEY ROTATING IN (ACCUMULATION)</div>
         <table>
-          <thead><tr><th>Group</th><th>RS (5D&rarr;Now)</th><th>5D RS</th><th>20D Brd</th><th class="right">Vol</th></tr></thead>
+          <thead><tr><th>Group</th><th>RS (10D&rarr;5D&rarr;Now)</th><th>5D RS</th><th>20D Brd</th><th class="right">Vol</th></tr></thead>
           <tbody>{rot_in_rows}</tbody>
         </table>
       </div>
       <div>
         <div class="rot-badge-out">MONEY ROTATING OUT (DISTRIBUTION)</div>
         <table>
-          <thead><tr><th>Group</th><th>RS (5D&rarr;Now)</th><th>5D RS</th><th>20D Brd</th><th class="right">Vol</th></tr></thead>
+          <thead><tr><th>Group</th><th>RS (10D&rarr;5D&rarr;Now)</th><th>5D RS</th><th>20D Brd</th><th class="right">Vol</th></tr></thead>
           <tbody>{rot_out_rows}</tbody>
         </table>
       </div>
