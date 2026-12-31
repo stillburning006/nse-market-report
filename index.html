@@ -1217,11 +1217,38 @@ function renderDrawer(rowId, filterMode) {
 function copyTV(btn, rowId) {
   const text = document.getElementById(rowId)?.dataset.tv || '';
   if (!text) return;
-  navigator.clipboard.writeText(text).then(() => {
+
+  const markCopied = () => {
     const orig = btn.textContent;
     btn.textContent = 'Copied!';
     setTimeout(() => btn.textContent = orig, 1400);
-  });
+  };
+
+  const fallbackCopy = () => {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    try {
+      if (document.execCommand('copy')) {
+        markCopied();
+      } else {
+        window.prompt('Press Ctrl+C, then Enter:', text);
+      }
+    } catch (e) {
+      window.prompt('Press Ctrl+C, then Enter:', text);
+    }
+    document.body.removeChild(ta);
+  };
+
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(text).then(markCopied).catch(fallbackCopy);
+  } else {
+    fallbackCopy();
+  }
 }
 </script>
 </body>
