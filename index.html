@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Weekly Market Report - 31 DEC 2026</title>
+<style>
+  body { background:#0b0c0e; color:#e5e7eb; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; margin:0; padding:28px; line-height:1.5; }
+  .container { max-width:900px; margin:0 auto; }
+  .kicker { font-size:11px; letter-spacing:1.4px; color:#9ca3af; text-transform:uppercase; }
+  h1 { font-size:30px; margin:6px 0 10px; color:#ffffff; }
+  h2 { font-size:18px; margin:0 0 6px; color:#ffffff; }
+  .sub { color:#9ca3af; font-size:13px; margin-bottom:18px; }
+  .grid-3 { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin:18px 0; }
+  .card { background:#13151a; border:1px solid #222630; border-radius:8px; padding:16px; margin-bottom:16px; }
+  .card-title { font-size:11px; letter-spacing:1.1px; color:#9ca3af; text-transform:uppercase; margin-bottom:8px; }
+  .kpi { font-size:20px; font-weight:700; color:#fff; }
+  .pos { color:#22c55e; font-weight:600; }
+  .neg { color:#ef4444; font-weight:600; }
+  .neu { color:#9ca3af; }
+  .muted { color:#9ca3af; }
+  .small { font-size:11px; }
+  .right { text-align:right; }
+  table { width:100%; border-collapse:collapse; font-size:13px; margin-top:10px; }
+  th { text-align:left; font-size:11px; color:#9ca3af; text-transform:uppercase; border-bottom:1px solid #222630; padding:8px 6px; }
+  td { padding:8px 6px; border-bottom:1px solid #1b1e26; }
+  .bars { display:flex; align-items:flex-end; justify-content:space-between; height:160px; padding:14px 6px 0; border-bottom:1px solid #222630; }
+  .bar-col { display:flex; flex-direction:column; align-items:center; width:8%; }
+  .bar-fill { width:100%; background:#22c55e; border-radius:3px 3px 0 0; }
+  .bar-val { font-size:11px; margin-bottom:4px; color:#d1d5db; }
+  .bar-lbl { font-size:10px; color:#9ca3af; margin-top:6px; }
+  .mini-bar-wrap { width:90px; height:6px; background:#1f2937; border-radius:3px; overflow:hidden; }
+  .mini-bar { height:100%; background:#22c55e; }
+  .mover-row { display:flex; justify-content:space-between; align-items:center; padding:6px 0; border-bottom:1px solid #1b1e26; font-size:12px; }
+  .mover-row:last-child { border-bottom:none; }
+  .top-bar { display:flex; justify-content:space-between; align-items:center; gap:12px; }
+  .pdf-btn { display:inline-block; background:#22c55e; color:#0b0c0e; font-weight:700; font-size:12px; padding:7px 14px; border-radius:6px; text-decoration:none; letter-spacing:0.4px; }
+  .pdf-btn:hover { background:#16a34a; }
+  @page { size: A4; margin: 10mm; }
+  @media print {
+    body { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; background:#0b0c0e !important; padding:0; }
+    .no-print { display:none !important; }
+    .card { break-inside: avoid; page-break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="top-bar">
+    <div class="kicker">WEEKLY MARKET REPORT &middot; AS OF 31 DEC 2026 &middot; INDIAN EQUITIES</div>
+    <a href="MARKET_REPORT.pdf" download="MARKET_REPORT.pdf" class="pdf-btn no-print">Download PDF</a>
+  </div>
+  <h1>MidSmall 400 below 20-DMA, breadth at 24%</h1>
+  <div class="sub">
+    Nifty MidSmallcap 400 moved -3.68% on the week and finished 3.6%
+    below its 20-DMA. 24% of universe stocks are above their 20-DMA
+    (vs 38% a week ago). General Insurance led groups with 6+ stocks (+1.2%).
+  </div>
+
+  <div class="grid-3">
+    <div class="card">
+      <div class="card-title">BEST WEEK BY GROUP</div>
+      <div class="kpi">General Insurance</div>
+      <div class="muted small">+1.2% median week &middot; 57% above 20-DMA</div>
+    </div>
+    <div class="card">
+      <div class="card-title">BREADTH</div>
+      <div class="kpi">24% above 20-DMA</div>
+      <div class="muted small">Prior week 38% &middot; 78 rose, 313 fell</div>
+    </div>
+    <div class="card">
+      <div class="card-title">MIDSMALL 400 VS 20-DMA</div>
+      <div class="kpi"><span class="neg">-3.6%</span></div>
+      <div class="muted small">23,842.6 vs 24,721.3 &middot; 7 below</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Strong themes</h2>
+    <div class="muted small">Groups showing strength on more days in the last 20 sessions than in the 20 before</div>
+    <table>
+      <thead><tr><th>Theme</th><th>Days of Strength (Last 20)</th><th>Rank (5d ago &rarr; Now)</th><th>Above 50-DMA</th><th>Median RS</th></tr></thead>
+      <tbody>
+        <tr>
+            <td><b>Logistics</b></td>
+            <td>13 <span class="muted">(was 10)</span></td>
+            <td>10 &rarr; 3</td>
+            <td>75% <span class="pos">+0</span></td>
+            <td>83 <span class="pos">+15</span></td>
+        </tr>
+        <tr>
+            <td><b>Hospitals</b></td>
+            <td>12 <span class="muted">(was 10)</span></td>
+            <td>11 &rarr; 6</td>
+            <td>100% <span class="pos">+0</span></td>
+            <td>74 <span class="pos">+7</span></td>
+        </tr>
+        <tr>
+            <td><b>Pharmaceuticals</b></td>
+            <td>11 <span class="muted">(was 7)</span></td>
+            <td>5 &rarr; 4</td>
+            <td>75% <span class="neg">-5</span></td>
+            <td>80 <span class="pos">+0</span></td>
+        </tr>
+        <tr>
+            <td><b>Chemicals Specialty</b></td>
+            <td>10 <span class="muted">(was 6)</span></td>
+            <td>3 &rarr; 11</td>
+            <td>54% <span class="neg">-15</span></td>
+            <td>67 <span class="neg">-17</span></td>
+        </tr>
+        <tr>
+            <td><b>General Insurance</b></td>
+            <td>10 <span class="muted">(was 5)</span></td>
+            <td>25 &rarr; 16</td>
+            <td>57% <span class="pos">+14</span></td>
+            <td>63 <span class="pos">+21</span></td>
+        </tr>
+        <tr>
+            <td><b>Oil & Gas-Refining & Marketing</b></td>
+            <td>10 <span class="muted">(was 7)</span></td>
+            <td>21 &rarr; 22</td>
+            <td>50% <span class="pos">+0</span></td>
+            <td>52 <span class="neg">-4</span></td>
+        </tr></tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>Where the index stands against its 20-DMA</h2>
+    <table>
+      <thead><tr><th>Index</th><th>Close</th><th>20-DMA</th><th>Gap</th><th>Streak</th><th>Week</th></tr></thead>
+      <tbody>
+        <tr>
+            <td><b>Nifty MidSmallcap 400</b></td>
+            <td>23,842.61</td>
+            <td>24,721.35</td>
+            <td><span class="neg">-3.6%</span></td>
+            <td class="muted">7 below</td>
+            <td><span class="neg">-3.7%</span></td>
+        </tr>
+        <tr>
+            <td><b>Nifty Midcap 150</b></td>
+            <td>22,013.55</td>
+            <td>22,616.50</td>
+            <td><span class="neg">-2.7%</span></td>
+            <td class="muted">8 below</td>
+            <td><span class="neg">-2.2%</span></td>
+        </tr>
+        <tr>
+            <td><b>Nifty Smallcap 250</b></td>
+            <td>17,383.55</td>
+            <td>17,963.90</td>
+            <td><span class="neg">-3.2%</span></td>
+            <td class="muted">7 below</td>
+            <td><span class="neg">-3.3%</span></td>
+        </tr>
+        <tr>
+            <td><b>Nifty 50</b></td>
+            <td>25,087.50</td>
+            <td>25,618.10</td>
+            <td><span class="neg">-2.1%</span></td>
+            <td class="muted">11 below</td>
+            <td><span class="neg">-1.7%</span></td>
+        </tr></tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>Breadth</h2>
+    <div class="muted small">
+      Above 20-DMA: <b>24%</b> &nbsp;&middot;&nbsp;
+      Above 50-DMA: <b>38%</b> &nbsp;&middot;&nbsp;
+      Above 200-DMA: <b>41%</b> &nbsp;&middot;&nbsp;
+      Near 52W High: <b>59</b> &nbsp;&middot;&nbsp;
+      Near 52W Low: <b>131</b>
+    </div>
+    <div class="bars">
+        <div class="bar-col">
+            <div class="bar-val">45</div>
+            <div class="bar-fill" style="height:62px;"></div>
+            <div class="bar-lbl">17 Dec</div>
+        </div>
+        <div class="bar-col">
+            <div class="bar-val">48</div>
+            <div class="bar-fill" style="height:67px;"></div>
+            <div class="bar-lbl">18 Dec</div>
+        </div>
+        <div class="bar-col">
+            <div class="bar-val">44</div>
+            <div class="bar-fill" style="height:61px;"></div>
+            <div class="bar-lbl">21 Dec</div>
+        </div>
+        <div class="bar-col">
+            <div class="bar-val">36</div>
+            <div class="bar-fill" style="height:49px;"></div>
+            <div class="bar-lbl">22 Dec</div>
+        </div>
+        <div class="bar-col">
+            <div class="bar-val">38</div>
+            <div class="bar-fill" style="height:52px;"></div>
+            <div class="bar-lbl">23 Dec</div>
+        </div>
+        <div class="bar-col">
+            <div class="bar-val">32</div>
+            <div class="bar-fill" style="height:45px;"></div>
+            <div class="bar-lbl">24 Dec</div>
+        </div>
+        <div class="bar-col">
+            <div class="bar-val">30</div>
+            <div class="bar-fill" style="height:42px;"></div>
+            <div class="bar-lbl">28 Dec</div>
+        </div>
+        <div class="bar-col">
+            <div class="bar-val">31</div>
+            <div class="bar-fill" style="height:43px;"></div>
+            <div class="bar-lbl">29 Dec</div>
+        </div>
+        <div class="bar-col">
+            <div class="bar-val">32</div>
+            <div class="bar-fill" style="height:44px;"></div>
+            <div class="bar-lbl">30 Dec</div>
+        </div>
+        <div class="bar-col">
+            <div class="bar-val">24</div>
+            <div class="bar-fill" style="height:32px;"></div>
+            <div class="bar-lbl">31 Dec</div>
+        </div></div>
+    <table>
+      <thead><tr><th>Day</th><th>Rose</th><th>Fell</th><th>Above 20-DMA</th></tr></thead>
+      <tbody>
+        <tr>
+            <td>Thu 24 Dec</td>
+            <td class="pos">103</td>
+            <td class="neg">289</td>
+            <td>32%</td>
+        </tr>
+        <tr>
+            <td>Mon 28 Dec</td>
+            <td class="pos">176</td>
+            <td class="neg">215</td>
+            <td>30%</td>
+        </tr>
+        <tr>
+            <td>Tue 29 Dec</td>
+            <td class="pos">156</td>
+            <td class="neg">231</td>
+            <td>31%</td>
+        </tr>
+        <tr>
+            <td>Wed 30 Dec</td>
+            <td class="pos">71</td>
+            <td class="neg">163</td>
+            <td>32%</td>
+        </tr>
+        <tr>
+            <td>Thu 31 Dec</td>
+            <td class="pos">114</td>
+            <td class="neg">276</td>
+            <td>24%</td>
+        </tr></tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>Groups by weekly move</h2>
+    <div class="muted small">Median weekly move of universe stocks in each Basic Industry</div>
+    <table>
+      <thead><tr><th>#</th><th>Theme</th><th>Week</th><th>Prior</th><th>Above 20-DMA</th><th class="right">%</th><th class="right">Stocks</th></tr></thead>
+      <tbody>
+        <tr>
+            <td class="muted">1</td>
+            <td><b>General Insurance</b></td>
+            <td><span class="pos">+1.2%</span></td>
+            <td><span class="neg">-0.9%</span></td>
+            <td>
+                <div class="mini-bar-wrap">
+                    <div class="mini-bar" style="width:57%;"></div>
+                </div>
+            </td>
+            <td class="right">57%</td>
+            <td class="right muted">7</td>
+        </tr>
+        <tr>
+            <td class="muted">2</td>
+            <td><b>Logistics</b></td>
+            <td><span class="pos">+0.8%</span></td>
+            <td><span class="neg">-0.4%</span></td>
+            <td>
+                <div class="mini-bar-wrap">
+                    <div class="mini-bar" style="width:50%;"></div>
+                </div>
+            </td>
+            <td class="right">50%</td>
+            <td class="right muted">4</td>
+        </tr>
+        <tr>
+            <td class="muted">3</td>
+            <td><b>Hotels</b></td>
+            <td><span class="pos">+0.5%</span></td>
+            <td><span class="neg">-1.3%</span></td>
+            <td>
+                <div class="mini-bar-wrap">
+                    <div class="mini-bar" style="width:60%;"></div>
+                </div>
+            </td>
+            <td class="right">60%</td>
+            <td class="right muted">5</td>
+        </tr>
+        <tr>
+            <td class="muted">4</td>
+            <td><b>Cables - Electricals</b></td>
+            <td><span class="pos">+0.5%</span></td>
+            <td><span class="neg">-3.8%</span></td>
+            <td>
+                <div class="mini-bar-wrap">
+                    <div class="mini-bar" style="width:50%;"></div>
+                </div>
+            </td>
+            <td class="right">50%</td>
+            <td class="right muted">4</td>
+        </tr>
+        <tr>
+            <td class="muted">5</td>
+            <td><b>Investment Banking & Broking</b></td>
+            <td><span class="pos">+0.2%</span></td>
+            <td><span class="pos">+0.1%</span></td>
+            <td>
+                <div class="mini-bar-wrap">
+                    <div class="mini-bar" style="width:50%;"></div>
+                </div>
+            </td>
+            <td class="right">50%</td>
+            <td class="right muted">4</td>
+        </tr>
+        <tr>
+            <td class="muted">6</td>
+            <td><b>Power Generation & Distribution</b></td>
+            <td><span class="neg">-0.4%</span></td>
+            <td><span class="neg">-1.0%</span></td>
+            <td>
+                <div class="mini-bar-wrap">
+                    <div class="mini-bar" style="width:40%;"></div>
+                </div>
+            </td>
+            <td class="right">40%</td>
+            <td class="right muted">10</td>
+        </tr>
+        <tr>
+            <td class="muted">7</td>
+            <td><b>Private Banks</b></td>
+            <td><span class="neg">-0.7%</span></td>
+            <td><span class="pos">+0.6%</span></td>
+            <td>
+                <div class="mini-bar-wrap">
+                    <div class="mini-bar" style="width:18%;"></div>
+                </div>
+            </td>
+            <td class="right">18%</td>
+            <td class="right muted">11</td>
+        </tr>
+        <tr>
+            <td class="muted">8</td>
+            <td><b>Auto Ancilaries</b></td>
+            <td><span class="neg">-0.7%</span></td>
+            <td><span class="neg">-2.2%</span></td>
+            <td>
+                <div class="mini-bar-wrap">
+                    <div class="mini-bar" style="width:55%;"></div>
+                </div>
+            </td>
+            <td class="right">55%</td>
+            <td class="right muted">20</td>
+        </tr>
+        <tr>
+            <td class="muted">9</td>
+            <td><b>Hospitals</b></td>
+            <td><span class="neg">-0.9%</span></td>
+            <td><span class="pos">+0.6%</span></td>
+            <td>
+                <div class="mini-bar-wrap">
+                    <div class="mini-bar" style="width:50%;"></div>
+                </div>
+            </td>
+            <td class="right">50%</td>
+            <td class="right muted">10</td>
+        </tr>
+        <tr>
+            <td class="muted">10</td>
+            <td><b>Housing Finance</b></td>
+            <td><span class="neg">-1.1%</span></td>
+            <td><span class="neg">-2.6%</span></td>
+            <td>
+                <div class="mini-bar-wrap">
+                    <div class="mini-bar" style="width:0%;"></div>
+                </div>
+            </td>
+            <td class="right">0%</td>
+            <td class="right muted">9</td>
+        </tr>
+        <tr>
+            <td class="muted">11</td>
+            <td><b>Finance & Investment</b></td>
+            <td><span class="neg">-1.2%</span></td>
+            <td><span class="neg">-1.4%</span></td>
+            <td>
+                <div class="mini-bar-wrap">
+                    <div class="mini-bar" style="width:12%;"></div>
+                </div>
+            </td>
+            <td class="right">12%</td>
+            <td class="right muted">8</td>
+        </tr>
+        <tr>
+            <td class="muted">12</td>
+            <td><b>Pharmaceuticals</b></td>
+            <td><span class="neg">-1.3%</span></td>
+            <td><span class="pos">+1.4%</span></td>
+            <td>
+                <div class="mini-bar-wrap">
+                    <div class="mini-bar" style="width:45%;"></div>
+                </div>
+            </td>
+            <td class="right">45%</td>
+            <td class="right muted">20</td>
+        </tr>
+        <tr>
+            <td class="muted">13</td>
+            <td><b>Medical-Diversified</b></td>
+            <td><span class="neg">-1.8%</span></td>
+            <td><span class="pos">+0.4%</span></td>
+            <td>
+                <div class="mini-bar-wrap">
+                    <div class="mini-bar" style="width:58%;"></div>
+                </div>
+            </td>
+            <td class="right">58%</td>
+            <td class="right muted">12</td>
+        </tr>
+        <tr>
+            <td class="muted">14</td>
+            <td><b>Cement</b></td>
+            <td><span class="neg">-1.9%</span></td>
+            <td><span class="neg">-4.8%</span></td>
+            <td>
+                <div class="mini-bar-wrap">
+                    <div class="mini-bar" style="width:14%;"></div>
+                </div>
+            </td>
+            <td class="right">14%</td>
+            <td class="right muted">7</td>
+        </tr>
+        <tr>
+            <td class="muted">15</td>
+            <td><b>Personal Care</b></td>
+            <td><span class="neg">-2.0%</span></td>
+            <td><span class="neg">-2.4%</span></td>
+            <td>
+                <div class="mini-bar-wrap">
+                    <div class="mini-bar" style="width:22%;"></div>
+                </div>
+            </td>
+            <td class="right">22%</td>
+            <td class="right muted">9</td>
+        </tr>
+        <tr>
+            <td class="muted">16</td>
+            <td><b>Industrial Products & Manufacturing</b></td>
+            <td><span class="neg">-2.1%</span></td>
+            <td><span class="pos">+0.4%</span></td>
+            <td>
+                <div class="mini-bar-wrap">
+                    <div class="mini-bar" style="width:35%;"></div>
+                </div>
+            </td>
+            <td class="right">35%</td>
+            <td class="right muted">17</td>
+        </tr>
+        <tr>
+            <td class="muted">17</td>
+            <td><b>Mining/Minerals</b></td>
+            <td><span class="neg">-2.2%</span></td>
+            <td><span class="neg">-0.0%</span></td>
+            <td>
+                <div class="mini-bar-wrap">
+                    <div class="mini-bar" style="width:0%;"></div>
+                </div>
+            </td>
+            <td class="right">0%</td>
+            <td class="right muted">5</td>
+        </tr>
+        <tr>
+            <td class="muted">18</td>
+            <td><b>Breweries & Distilleries</b></td>
+            <td><span class="neg">-2.3%</span></td>
+            <td><span class="neg">-2.0%</span></td>
+            <td>
+                <div class="mini-bar-wrap">
+                    <div class="mini-bar" style="width:0%;"></div>
+                </div>
+            </td>
+            <td class="right">0%</td>
+            <td class="right muted">5</td>
+        </tr>
+        <tr>
+            <td class="muted">19</td>
+            <td><b>Oil & Gas-Refining & Marketing</b></td>
+            <td><span class="neg">-2.5%</span></td>
+            <td><span class="pos">+2.6%</span></td>
+            <td>
+                <div class="mini-bar-wrap">
+                    <div class="mini-bar" style="width:25%;"></div>
+                </div>
+            </td>
+            <td class="right">25%</td>
+            <td class="right muted">4</td>
+        </tr>
+        <tr>
+            <td class="muted">20</td>
+            <td><b>Textiles</b></td>
+            <td><span class="neg">-2.7%</span></td>
+            <td><span class="pos">+0.4%</span></td>
+            <td>
+                <div class="mini-bar-wrap">
+                    <div class="mini-bar" style="width:14%;"></div>
+                </div>
+            </td>
+            <td class="right">14%</td>
+            <td class="right muted">7</td>
+        </tr>
+        <tr>
+            <td class="muted">21</td>
+            <td><b>Food Products</b></td>
+            <td><span class="neg">-2.8%</span></td>
+            <td><span class="neg">-1.8%</span></td>
+            <td>
+                <div class="mini-bar-wrap">
+                    <div class="mini-bar" style="width:25%;"></div>
+                </div>
+            </td>
+            <td class="right">25%</td>
+            <td class="right muted">4</td>
+        </tr>
+        <tr>
+            <td class="muted">22</td>
+            <td><b>Chemicals Specialty</b></td>
+            <td><span class="neg">-2.9%</span></td>
+            <td><span class="pos">+0.8%</span></td>
+            <td>
+                <div class="mini-bar-wrap">
+                    <div class="mini-bar" style="width:23%;"></div>
+                </div>
+            </td>
+            <td class="right">23%</td>
+            <td class="right muted">13</td>
+        </tr>
+        <tr>
+            <td class="muted">23</td>
+            <td><b>Tyres & Rubber Products</b></td>
+            <td><span class="neg">-3.0%</span></td>
+            <td><span class="neg">-2.4%</span></td>
+            <td>
+                <div class="mini-bar-wrap">
+                    <div class="mini-bar" style="width:25%;"></div>
+                </div>
+            </td>
+            <td class="right">25%</td>
+            <td class="right muted">4</td>
+        </tr>
+        <tr>
+            <td class="muted">24</td>
+            <td><b>Jewellery</b></td>
+            <td><span class="neg">-3.3%</span></td>
+            <td><span class="pos">+1.9%</span></td>
+            <td>
+                <div class="mini-bar-wrap">
+                    <div class="mini-bar" style="width:0%;"></div>
+                </div>
+            </td>
+            <td class="right">0%</td>
+            <td class="right muted">4</td>
+        </tr>
+        <tr>
+            <td class="muted">25</td>
+            <td><b>NBFC</b></td>
+            <td><span class="neg">-3.3%</span></td>
+            <td><span class="neg">-2.6%</span></td>
+            <td>
+                <div class="mini-bar-wrap">
+                    <div class="mini-bar" style="width:8%;"></div>
+                </div>
+            </td>
+            <td class="right">8%</td>
+            <td class="right muted">13</td>
+        </tr>
+        <tr>
+            <td class="muted">26</td>
+            <td><b>PSU Banks</b></td>
+            <td><span class="neg">-3.5%</span></td>
+            <td><span class="neg">-3.5%</span></td>
+            <td>
+                <div class="mini-bar-wrap">
+                    <div class="mini-bar" style="width:0%;"></div>
+                </div>
+            </td>
+            <td class="right">0%</td>
+            <td class="right muted">7</td>
+        </tr>
+        <tr>
+            <td class="muted">27</td>
+            <td><b>Agro chemicals</b></td>
+            <td><span class="neg">-3.7%</span></td>
+            <td><span class="neg">-1.4%</span></td>
+            <td>
+                <div class="mini-bar-wrap">
+                    <div class="mini-bar" style="width:0%;"></div>
+                </div>
+            </td>
+            <td class="right">0%</td>
+            <td class="right muted">5</td>
+        </tr>
+        <tr>
+            <td class="muted">28</td>
+            <td><b>Real Estate</b></td>
+            <td><span class="neg">-4.0%</span></td>
+            <td><span class="neg">-3.1%</span></td>
+            <td>
+                <div class="mini-bar-wrap">
+                    <div class="mini-bar" style="width:17%;"></div>
+                </div>
+            </td>
+            <td class="right">17%</td>
+            <td class="right muted">6</td>
+        </tr>
+        <tr>
+            <td class="muted">29</td>
+            <td><b>Diversified Commercial Services</b></td>
+            <td><span class="neg">-4.0%</span></td>
+            <td><span class="pos">+7.3%</span></td>
+            <td>
+                <div class="mini-bar-wrap">
+                    <div class="mini-bar" style="width:50%;"></div>
+                </div>
+            </td>
+            <td class="right">50%</td>
+            <td class="right muted">4</td>
+        </tr>
+        <tr>
+            <td class="muted">30</td>
+            <td><b>Ship building & Allied services</b></td>
+            <td><span class="neg">-4.2%</span></td>
+            <td><span class="pos">+1.2%</span></td>
+            <td>
+                <div class="mini-bar-wrap">
+                    <div class="mini-bar" style="width:0%;"></div>
+                </div>
+            </td>
+            <td class="right">0%</td>
+            <td class="right muted">7</td>
+        </tr>
+        <tr>
+            <td class="muted">31</td>
+            <td><b>Iron & Steel</b></td>
+            <td><span class="neg">-4.2%</span></td>
+            <td><span class="pos">+0.0%</span></td>
+            <td>
+                <div class="mini-bar-wrap">
+                    <div class="mini-bar" style="width:17%;"></div>
+                </div>
+            </td>
+            <td class="right">17%</td>
+            <td class="right muted">18</td>
+        </tr>
+        <tr>
+            <td class="muted">32</td>
+            <td><b>Auto Manufacturers</b></td>
+            <td><span class="neg">-4.3%</span></td>
+            <td><span class="neg">-1.1%</span></td>
+            <td>
+                <div class="mini-bar-wrap">
+                    <div class="mini-bar" style="width:17%;"></div>
+                </div>
+            </td>
+            <td class="right">17%</td>
+            <td class="right muted">6</td>
+        </tr>
+        <tr>
+            <td class="muted">33</td>
+            <td><b>Financial Services-Specialty</b></td>
+            <td><span class="neg">-4.4%</span></td>
+            <td><span class="pos">+1.6%</span></td>
+            <td>
+                <div class="mini-bar-wrap">
+                    <div class="mini-bar" style="width:20%;"></div>
+                </div>
+            </td>
+            <td class="right">20%</td>
+            <td class="right muted">5</td>
+        </tr>
+        <tr>
+            <td class="muted">34</td>
+            <td><b>Software Services</b></td>
+            <td><span class="neg">-4.8%</span></td>
+            <td><span class="neg">-0.0%</span></td>
+            <td>
+                <div class="mini-bar-wrap">
+                    <div class="mini-bar" style="width:13%;"></div>
+                </div>
+            </td>
+            <td class="right">13%</td>
+            <td class="right muted">15</td>
+        </tr>
+        <tr>
+            <td class="muted">35</td>
+            <td><b>Electrical - Power Equipment</b></td>
+            <td><span class="neg">-5.2%</span></td>
+            <td><span class="neg">-1.4%</span></td>
+            <td>
+                <div class="mini-bar-wrap">
+                    <div class="mini-bar" style="width:8%;"></div>
+                </div>
+            </td>
+            <td class="right">8%</td>
+            <td class="right muted">13</td>
+        </tr>
+        <tr>
+            <td class="muted">36</td>
+            <td><b>Civil Construction</b></td>
+            <td><span class="neg">-5.3%</span></td>
+            <td><span class="neg">-0.2%</span></td>
+            <td>
+                <div class="mini-bar-wrap">
+                    <div class="mini-bar" style="width:0%;"></div>
+                </div>
+            </td>
+            <td class="right">0%</td>
+            <td class="right muted">5</td>
+        </tr>
+        <tr>
+            <td class="muted">37</td>
+            <td><b>Aerospace & Defense</b></td>
+            <td><span class="neg">-5.6%</span></td>
+            <td><span class="pos">+2.8%</span></td>
+            <td>
+                <div class="mini-bar-wrap">
+                    <div class="mini-bar" style="width:33%;"></div>
+                </div>
+            </td>
+            <td class="right">33%</td>
+            <td class="right muted">6</td>
+        </tr>
+        <tr>
+            <td class="muted">38</td>
+            <td><b>Fertilizers</b></td>
+            <td><span class="neg">-5.9%</span></td>
+            <td><span class="neg">-0.7%</span></td>
+            <td>
+                <div class="mini-bar-wrap">
+                    <div class="mini-bar" style="width:0%;"></div>
+                </div>
+            </td>
+            <td class="right">0%</td>
+            <td class="right muted">4</td>
+        </tr>
+        <tr>
+            <td class="muted">39</td>
+            <td><b>EMS</b></td>
+            <td><span class="neg">-7.3%</span></td>
+            <td><span class="pos">+1.4%</span></td>
+            <td>
+                <div class="mini-bar-wrap">
+                    <div class="mini-bar" style="width:0%;"></div>
+                </div>
+            </td>
+            <td class="right">0%</td>
+            <td class="right muted">6</td>
+        </tr></tbody>
+    </table>
+  </div>
+
+  <div class="grid-3">
+        <div class="card">
+            <div class="card-title">GENERAL INSURANCE: TOP MOVERS</div>
+            
+            <div class="mover-row">
+                <div><b>NIVABUPA</b><div class="muted small">Niva Bupa Health Insurance</div></div>
+                <div class="right"><span class="pos">+4.1%</span> <span class="muted small">13,680 Cr</span></div>
+            </div>
+            <div class="mover-row">
+                <div><b>POLICYBZR</b><div class="muted small">PB Fintech Limited</div></div>
+                <div class="right"><span class="pos">+2.6%</span> <span class="muted small">56,761 Cr</span></div>
+            </div>
+            <div class="mover-row">
+                <div><b>ICICIGI</b><div class="muted small">ICICI Lombard General Insu</div></div>
+                <div class="right"><span class="pos">+2.6%</span> <span class="muted small">83,061 Cr</span></div>
+            </div>
+            <div class="mover-row">
+                <div><b>GODIGIT</b><div class="muted small">Go Digit General Insurance</div></div>
+                <div class="right"><span class="pos">+1.2%</span> <span class="muted small">23,258 Cr</span></div>
+            </div>
+            <div class="mover-row">
+                <div><b>STARHEALTH</b><div class="muted small">Star Health and Allied Ins</div></div>
+                <div class="right"><span class="neg">-2.5%</span> <span class="muted small">37,657 Cr</span></div>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-title">POWER GENERATION & DISTRIBUTION: TOP MOVERS</div>
+            
+            <div class="mover-row">
+                <div><b>TORNTPOWER</b><div class="muted small">Torrent Power Limited</div></div>
+                <div class="right"><span class="pos">+8.8%</span> <span class="muted small">58,050 Cr</span></div>
+            </div>
+            <div class="mover-row">
+                <div><b>ACMESOLAR</b><div class="muted small">Acme Solar Holdings Limite</div></div>
+                <div class="right"><span class="pos">+1.6%</span> <span class="muted small">28,621 Cr</span></div>
+            </div>
+            <div class="mover-row">
+                <div><b>TATAPOWER</b><div class="muted small">Tata Power Company Limited</div></div>
+                <div class="right"><span class="pos">+0.3%</span> <span class="muted small">101,260 Cr</span></div>
+            </div>
+            <div class="mover-row">
+                <div><b>CLEANMAX</b><div class="muted small">Clean Max Enviro Energy So</div></div>
+                <div class="right"><span class="neg">-0.2%</span> <span class="muted small">14,781 Cr</span></div>
+            </div>
+            <div class="mover-row">
+                <div><b>JSWENERGY</b><div class="muted small">JSW Energy Limited</div></div>
+                <div class="right"><span class="neg">-0.4%</span> <span class="muted small">87,109 Cr</span></div>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-title">PRIVATE BANKS: TOP MOVERS</div>
+            
+            <div class="mover-row">
+                <div><b>YESBANK</b><div class="muted small">Yes Bank Limited</div></div>
+                <div class="right"><span class="pos">+13.2%</span> <span class="muted small">61,804 Cr</span></div>
+            </div>
+            <div class="mover-row">
+                <div><b>INDUSINDBK</b><div class="muted small">IndusInd Bank Limited</div></div>
+                <div class="right"><span class="pos">+0.1%</span> <span class="muted small">79,098 Cr</span></div>
+            </div>
+            <div class="mover-row">
+                <div><b>AUBANK</b><div class="muted small">AU Small Finance Bank Limi</div></div>
+                <div class="right"><span class="neg">-0.1%</span> <span class="muted small">71,494 Cr</span></div>
+            </div>
+            <div class="mover-row">
+                <div><b>J&KBANK</b><div class="muted small">The Jammu & Kashmir Bank L</div></div>
+                <div class="right"><span class="neg">-0.3%</span> <span class="muted small">15,161 Cr</span></div>
+            </div>
+            <div class="mover-row">
+                <div><b>FEDERALBNK</b><div class="muted small">The Federal Bank  Limited</div></div>
+                <div class="right"><span class="neg">-0.7%</span> <span class="muted small">84,374 Cr</span></div>
+            </div>
+        </div></div>
+
+  <div class="card">
+    <h2>Plan for next week</h2>
+    <ul class="muted small">
+      <li>Adjust position sizing to match the current 20-DMA regime (7 below)</li>
+      <li>Focus only on top-ranked themes and liquid leaders from the focus list</li>
+      <li>Keep FOMO in check by staying inside the defined universe</li>
+    </ul>
+  </div>
+</div>
+</body>
+</html>
