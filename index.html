@@ -5,14 +5,14 @@
 <title>Weekly Market Report - 31 DEC 2026</title>
 <style>
   body { background:#0b0c0e; color:#e5e7eb; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; margin:0; padding:28px; line-height:1.5; }
-  .container { max-width:960px; margin:0 auto; }
+  .container { max-width:980px; margin:0 auto; }
   .kicker { font-size:11px; letter-spacing:1.4px; color:#9ca3af; text-transform:uppercase; }
   h1 { font-size:30px; margin:6px 0 10px; color:#ffffff; }
   h2 { font-size:18px; margin:0 0 6px; color:#ffffff; }
   .sub { color:#9ca3af; font-size:13px; margin-bottom:18px; }
   .grid-2 { display:grid; grid-template-columns:repeat(2,1fr); gap:14px; margin:16px 0; }
   .grid-3 { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin:18px 0; }
-  @media (max-width: 760px) { .grid-2, .grid-3 { grid-template-columns:1fr; } }
+  @media (max-width: 820px) { .grid-2, .grid-3 { grid-template-columns:1fr; } }
   .card { background:#13151a; border:1px solid #222630; border-radius:8px; padding:16px; margin-bottom:16px; }
   .card-title { font-size:11px; letter-spacing:1.1px; color:#9ca3af; text-transform:uppercase; margin-bottom:8px; }
   .kpi { font-size:20px; font-weight:700; color:#fff; }
@@ -78,7 +78,7 @@
   </div>
   <h1>MidSmall 400 below 20-DMA, breadth at 33%</h1>
   <div class="sub">
-    Nifty MidSmallcap 400 moved -2.41% on the week and finished 2.3%
+    Nifty MidSmallcap 400 moved -2.42% on the week and finished 2.3%
     below its 20-DMA. 33% of universe stocks are above their 20-DMA
     (vs 38% a week ago). General Insurance led groups with 6+ stocks (+1.5%).
   </div>
@@ -92,12 +92,12 @@
     <div class="card">
       <div class="card-title">BREADTH</div>
       <div class="kpi">33% above 20-DMA</div>
-      <div class="muted small">Prior week 38% &middot; 136 rose, 256 fell</div>
+      <div class="muted small">Prior week 38% &middot; 136 rose, 257 fell</div>
     </div>
     <div class="card">
       <div class="card-title">MIDSMALL 400 VS 20-DMA</div>
       <div class="kpi"><span class="neg">-2.3%</span></div>
-      <div class="muted small">24,156.4 vs 24,729.8 &middot; 7 below</div>
+      <div class="muted small">24,162.1 vs 24,739.4 &middot; 7 below</div>
     </div>
   </div>
 
@@ -108,11 +108,11 @@
       <div>
         <div class="rot-badge-in">MONEY ROTATING IN (ACCUMULATION)</div>
         <table>
-          <thead><tr><th>Group</th><th>RS (5D&rarr;Now)</th><th>5D RS</th><th>20D Brd</th><th class="right">Vol</th></tr></thead>
+          <thead><tr><th>Group</th><th>RS (10D&rarr;5D&rarr;Now)</th><th>5D RS</th><th>20D Brd</th><th class="right">Vol</th></tr></thead>
           <tbody>
         <tr class="clickable-row" data-theme="General Insurance" onclick="toggleDrawer('rot-in-drawer-0', this.dataset.theme, 'above20')">
             <td><span class="chevron" id="chev-rot-in-drawer-0">&#9656;</span> <b>General Insurance</b></td>
-            <td class="muted">42 &rarr; <b style="color:#fff;">58</b></td>
+            <td class="muted" style="white-space:nowrap;">42 &rarr; 42 &rarr; <b style="color:#fff;">58</b></td>
             <td class="pos">+16</td>
             <td class="pos">+43%</td>
             <td class="right muted">0.84x</td>
@@ -122,7 +122,7 @@
         </tr>
         <tr class="clickable-row" data-theme="Mining/Minerals" onclick="toggleDrawer('rot-in-drawer-1', this.dataset.theme, 'above20')">
             <td><span class="chevron" id="chev-rot-in-drawer-1">&#9656;</span> <b>Mining/Minerals</b></td>
-            <td class="muted">11 &rarr; <b style="color:#fff;">15</b></td>
+            <td class="muted" style="white-space:nowrap;">8 &rarr; 11 &rarr; <b style="color:#fff;">15</b></td>
             <td class="pos">+3</td>
             <td class="pos">+0%</td>
             <td class="right muted">2.52x</td>
@@ -132,7 +132,7 @@
         </tr>
         <tr class="clickable-row" data-theme="Cables - Electricals" onclick="toggleDrawer('rot-in-drawer-2', this.dataset.theme, 'above20')">
             <td><span class="chevron" id="chev-rot-in-drawer-2">&#9656;</span> <b>Cables - Electricals</b></td>
-            <td class="muted">5 &rarr; <b style="color:#fff;">7</b></td>
+            <td class="muted" style="white-space:nowrap;">10 &rarr; 5 &rarr; <b style="color:#fff;">7</b></td>
             <td class="pos">+2</td>
             <td class="pos">+25%</td>
             <td class="right muted">1.44x</td>
@@ -140,72 +140,72 @@
         <tr id="rot-in-drawer-2" class="drawer-row no-print" style="display:none;">
             <td colspan="5" class="drawer-cell"></td>
         </tr>
-        <tr class="clickable-row" data-theme="Power Generation &amp; Distribution" onclick="toggleDrawer('rot-in-drawer-3', this.dataset.theme, 'above20')">
-            <td><span class="chevron" id="chev-rot-in-drawer-3">&#9656;</span> <b>Power Generation &amp; Distribution</b></td>
-            <td class="muted">32 &rarr; <b style="color:#fff;">37</b></td>
-            <td class="pos">+5</td>
-            <td class="pos">+10%</td>
-            <td class="right muted">1.30x</td>
-        </tr>
-        <tr id="rot-in-drawer-3" class="drawer-row no-print" style="display:none;">
-            <td colspan="5" class="drawer-cell"></td>
-        </tr>
-        <tr class="clickable-row" data-theme="Food Products" onclick="toggleDrawer('rot-in-drawer-4', this.dataset.theme, 'above20')">
-            <td><span class="chevron" id="chev-rot-in-drawer-4">&#9656;</span> <b>Food Products</b></td>
-            <td class="muted">30 &rarr; <b style="color:#fff;">34</b></td>
+        <tr class="clickable-row" data-theme="Food Products" onclick="toggleDrawer('rot-in-drawer-3', this.dataset.theme, 'above20')">
+            <td><span class="chevron" id="chev-rot-in-drawer-3">&#9656;</span> <b>Food Products</b></td>
+            <td class="muted" style="white-space:nowrap;">50 &rarr; 30 &rarr; <b style="color:#fff;">34</b></td>
             <td class="pos">+4</td>
             <td class="pos">+25%</td>
             <td class="right muted">0.83x</td>
         </tr>
-        <tr id="rot-in-drawer-4" class="drawer-row no-print" style="display:none;">
+        <tr id="rot-in-drawer-3" class="drawer-row no-print" style="display:none;">
             <td colspan="5" class="drawer-cell"></td>
         </tr>
-        <tr class="clickable-row" data-theme="Cement" onclick="toggleDrawer('rot-in-drawer-5', this.dataset.theme, 'above20')">
-            <td><span class="chevron" id="chev-rot-in-drawer-5">&#9656;</span> <b>Cement</b></td>
-            <td class="muted">19 &rarr; <b style="color:#fff;">19</b></td>
+        <tr class="clickable-row" data-theme="Cement" onclick="toggleDrawer('rot-in-drawer-4', this.dataset.theme, 'above20')">
+            <td><span class="chevron" id="chev-rot-in-drawer-4">&#9656;</span> <b>Cement</b></td>
+            <td class="muted" style="white-space:nowrap;">30 &rarr; 19 &rarr; <b style="color:#fff;">19</b></td>
             <td class="pos">+1</td>
             <td class="pos">+14%</td>
             <td class="right muted">1.32x</td>
         </tr>
-        <tr id="rot-in-drawer-5" class="drawer-row no-print" style="display:none;">
+        <tr id="rot-in-drawer-4" class="drawer-row no-print" style="display:none;">
             <td colspan="5" class="drawer-cell"></td>
         </tr>
-        <tr class="clickable-row" data-theme="NBFC" onclick="toggleDrawer('rot-in-drawer-6', this.dataset.theme, 'above20')">
-            <td><span class="chevron" id="chev-rot-in-drawer-6">&#9656;</span> <b>NBFC</b></td>
-            <td class="muted">17 &rarr; <b style="color:#fff;">26</b></td>
+        <tr class="clickable-row" data-theme="NBFC" onclick="toggleDrawer('rot-in-drawer-5', this.dataset.theme, 'above20')">
+            <td><span class="chevron" id="chev-rot-in-drawer-5">&#9656;</span> <b>NBFC</b></td>
+            <td class="muted" style="white-space:nowrap;">30 &rarr; 17 &rarr; <b style="color:#fff;">26</b></td>
             <td class="pos">+9</td>
             <td class="pos">+8%</td>
             <td class="right muted">0.94x</td>
+        </tr>
+        <tr id="rot-in-drawer-5" class="drawer-row no-print" style="display:none;">
+            <td colspan="5" class="drawer-cell"></td>
+        </tr>
+        <tr class="clickable-row" data-theme="Power Generation &amp; Distribution" onclick="toggleDrawer('rot-in-drawer-6', this.dataset.theme, 'above20')">
+            <td><span class="chevron" id="chev-rot-in-drawer-6">&#9656;</span> <b>Power Generation &amp; Distribution</b></td>
+            <td class="muted" style="white-space:nowrap;">28 &rarr; 32 &rarr; <b style="color:#fff;">37</b></td>
+            <td class="pos">+5</td>
+            <td class="pos">+10%</td>
+            <td class="right muted">1.12x</td>
         </tr>
         <tr id="rot-in-drawer-6" class="drawer-row no-print" style="display:none;">
             <td colspan="5" class="drawer-cell"></td>
         </tr>
         <tr class="clickable-row" data-theme="Logistics" onclick="toggleDrawer('rot-in-drawer-7', this.dataset.theme, 'above20')">
             <td><span class="chevron" id="chev-rot-in-drawer-7">&#9656;</span> <b>Logistics</b></td>
-            <td class="muted">68 &rarr; <b style="color:#fff;">83</b></td>
-            <td class="pos">+15</td>
+            <td class="muted" style="white-space:nowrap;">63 &rarr; 68 &rarr; <b style="color:#fff;">83</b></td>
+            <td class="pos">+14</td>
             <td class="pos">+0%</td>
             <td class="right muted">0.74x</td>
         </tr>
         <tr id="rot-in-drawer-7" class="drawer-row no-print" style="display:none;">
             <td colspan="5" class="drawer-cell"></td>
         </tr>
-        <tr class="clickable-row" data-theme="Finance &amp; Investment" onclick="toggleDrawer('rot-in-drawer-8', this.dataset.theme, 'above20')">
-            <td><span class="chevron" id="chev-rot-in-drawer-8">&#9656;</span> <b>Finance &amp; Investment</b></td>
-            <td class="muted">60 &rarr; <b style="color:#fff;">64</b></td>
-            <td class="pos">+4</td>
-            <td class="pos">+12%</td>
-            <td class="right muted">1.03x</td>
+        <tr class="clickable-row" data-theme="Private Banks" onclick="toggleDrawer('rot-in-drawer-8', this.dataset.theme, 'above20')">
+            <td><span class="chevron" id="chev-rot-in-drawer-8">&#9656;</span> <b>Private Banks</b></td>
+            <td class="muted" style="white-space:nowrap;">39 &rarr; 38 &rarr; <b style="color:#fff;">49</b></td>
+            <td class="pos">+11</td>
+            <td class="pos">+0%</td>
+            <td class="right muted">0.93x</td>
         </tr>
         <tr id="rot-in-drawer-8" class="drawer-row no-print" style="display:none;">
             <td colspan="5" class="drawer-cell"></td>
         </tr>
-        <tr class="clickable-row" data-theme="Private Banks" onclick="toggleDrawer('rot-in-drawer-9', this.dataset.theme, 'above20')">
-            <td><span class="chevron" id="chev-rot-in-drawer-9">&#9656;</span> <b>Private Banks</b></td>
-            <td class="muted">38 &rarr; <b style="color:#fff;">48</b></td>
-            <td class="pos">+11</td>
-            <td class="pos">+0%</td>
-            <td class="right muted">0.93x</td>
+        <tr class="clickable-row" data-theme="Finance &amp; Investment" onclick="toggleDrawer('rot-in-drawer-9', this.dataset.theme, 'above20')">
+            <td><span class="chevron" id="chev-rot-in-drawer-9">&#9656;</span> <b>Finance &amp; Investment</b></td>
+            <td class="muted" style="white-space:nowrap;">61 &rarr; 61 &rarr; <b style="color:#fff;">64</b></td>
+            <td class="pos">+3</td>
+            <td class="pos">+12%</td>
+            <td class="right muted">1.03x</td>
         </tr>
         <tr id="rot-in-drawer-9" class="drawer-row no-print" style="display:none;">
             <td colspan="5" class="drawer-cell"></td>
@@ -215,11 +215,11 @@
       <div>
         <div class="rot-badge-out">MONEY ROTATING OUT (DISTRIBUTION)</div>
         <table>
-          <thead><tr><th>Group</th><th>RS (5D&rarr;Now)</th><th>5D RS</th><th>20D Brd</th><th class="right">Vol</th></tr></thead>
+          <thead><tr><th>Group</th><th>RS (10D&rarr;5D&rarr;Now)</th><th>5D RS</th><th>20D Brd</th><th class="right">Vol</th></tr></thead>
           <tbody>
         <tr class="clickable-row" data-theme="Chemicals Specialty" onclick="toggleDrawer('rot-out-drawer-0', this.dataset.theme, 'all')">
             <td><span class="chevron" id="chev-rot-out-drawer-0">&#9656;</span> <b>Chemicals Specialty</b></td>
-            <td class="muted">84 &rarr; <b style="color:#fff;">69</b></td>
+            <td class="muted" style="white-space:nowrap;">78 &rarr; 84 &rarr; <b style="color:#fff;">69</b></td>
             <td class="neg">-15</td>
             <td class="neg">-31%</td>
             <td class="right muted">0.77x</td>
@@ -229,7 +229,7 @@
         </tr>
         <tr class="clickable-row" data-theme="EMS" onclick="toggleDrawer('rot-out-drawer-1', this.dataset.theme, 'all')">
             <td><span class="chevron" id="chev-rot-out-drawer-1">&#9656;</span> <b>EMS</b></td>
-            <td class="muted">46 &rarr; <b style="color:#fff;">27</b></td>
+            <td class="muted" style="white-space:nowrap;">38 &rarr; 46 &rarr; <b style="color:#fff;">27</b></td>
             <td class="neg">-19</td>
             <td class="neg">-33%</td>
             <td class="right muted">1.24x</td>
@@ -237,41 +237,41 @@
         <tr id="rot-out-drawer-1" class="drawer-row no-print" style="display:none;">
             <td colspan="5" class="drawer-cell"></td>
         </tr>
-        <tr class="clickable-row" data-theme="Agro chemicals" onclick="toggleDrawer('rot-out-drawer-2', this.dataset.theme, 'all')">
-            <td><span class="chevron" id="chev-rot-out-drawer-2">&#9656;</span> <b>Agro chemicals</b></td>
-            <td class="muted">24 &rarr; <b style="color:#fff;">21</b></td>
-            <td class="neg">-3</td>
-            <td class="neg">-40%</td>
-            <td class="right muted">0.51x</td>
+        <tr class="clickable-row" data-theme="Diversified Commercial Services" onclick="toggleDrawer('rot-out-drawer-2', this.dataset.theme, 'all')">
+            <td><span class="chevron" id="chev-rot-out-drawer-2">&#9656;</span> <b>Diversified Commercial Services</b></td>
+            <td class="muted" style="white-space:nowrap;">81 &rarr; 81 &rarr; <b style="color:#fff;">70</b></td>
+            <td class="neg">-11</td>
+            <td class="neg">-25%</td>
+            <td class="right muted">0.47x</td>
         </tr>
         <tr id="rot-out-drawer-2" class="drawer-row no-print" style="display:none;">
             <td colspan="5" class="drawer-cell"></td>
         </tr>
-        <tr class="clickable-row" data-theme="Jewellery" onclick="toggleDrawer('rot-out-drawer-3', this.dataset.theme, 'all')">
-            <td><span class="chevron" id="chev-rot-out-drawer-3">&#9656;</span> <b>Jewellery</b></td>
-            <td class="muted">78 &rarr; <b style="color:#fff;">75</b></td>
+        <tr class="clickable-row" data-theme="Agro chemicals" onclick="toggleDrawer('rot-out-drawer-3', this.dataset.theme, 'all')">
+            <td><span class="chevron" id="chev-rot-out-drawer-3">&#9656;</span> <b>Agro chemicals</b></td>
+            <td class="muted" style="white-space:nowrap;">24 &rarr; 24 &rarr; <b style="color:#fff;">21</b></td>
             <td class="neg">-3</td>
-            <td class="neg">-50%</td>
-            <td class="right muted">0.91x</td>
+            <td class="neg">-40%</td>
+            <td class="right muted">0.51x</td>
         </tr>
         <tr id="rot-out-drawer-3" class="drawer-row no-print" style="display:none;">
             <td colspan="5" class="drawer-cell"></td>
         </tr>
-        <tr class="clickable-row" data-theme="Fertilizers" onclick="toggleDrawer('rot-out-drawer-4', this.dataset.theme, 'all')">
-            <td><span class="chevron" id="chev-rot-out-drawer-4">&#9656;</span> <b>Fertilizers</b></td>
-            <td class="muted">57 &rarr; <b style="color:#fff;">55</b></td>
-            <td class="neg">-2</td>
+        <tr class="clickable-row" data-theme="Jewellery" onclick="toggleDrawer('rot-out-drawer-4', this.dataset.theme, 'all')">
+            <td><span class="chevron" id="chev-rot-out-drawer-4">&#9656;</span> <b>Jewellery</b></td>
+            <td class="muted" style="white-space:nowrap;">72 &rarr; 78 &rarr; <b style="color:#fff;">75</b></td>
+            <td class="neg">-3</td>
             <td class="neg">-50%</td>
-            <td class="right muted">0.96x</td>
+            <td class="right muted">0.91x</td>
         </tr>
         <tr id="rot-out-drawer-4" class="drawer-row no-print" style="display:none;">
             <td colspan="5" class="drawer-cell"></td>
         </tr>
-        <tr class="clickable-row" data-theme="Diversified Commercial Services" onclick="toggleDrawer('rot-out-drawer-5', this.dataset.theme, 'all')">
-            <td><span class="chevron" id="chev-rot-out-drawer-5">&#9656;</span> <b>Diversified Commercial Services</b></td>
-            <td class="muted">81 &rarr; <b style="color:#fff;">70</b></td>
-            <td class="neg">-11</td>
-            <td class="neg">-25%</td>
+        <tr class="clickable-row" data-theme="Fertilizers" onclick="toggleDrawer('rot-out-drawer-5', this.dataset.theme, 'all')">
+            <td><span class="chevron" id="chev-rot-out-drawer-5">&#9656;</span> <b>Fertilizers</b></td>
+            <td class="muted" style="white-space:nowrap;">64 &rarr; 57 &rarr; <b style="color:#fff;">55</b></td>
+            <td class="neg">-2</td>
+            <td class="neg">-50%</td>
             <td class="right muted">0.96x</td>
         </tr>
         <tr id="rot-out-drawer-5" class="drawer-row no-print" style="display:none;">
@@ -279,7 +279,7 @@
         </tr>
         <tr class="clickable-row" data-theme="Oil &amp; Gas-Refining &amp; Marketing" onclick="toggleDrawer('rot-out-drawer-6', this.dataset.theme, 'all')">
             <td><span class="chevron" id="chev-rot-out-drawer-6">&#9656;</span> <b>Oil &amp; Gas-Refining &amp; Marketing</b></td>
-            <td class="muted">56 &rarr; <b style="color:#fff;">51</b></td>
+            <td class="muted" style="white-space:nowrap;">49 &rarr; 56 &rarr; <b style="color:#fff;">51</b></td>
             <td class="neg">-5</td>
             <td class="neg">-25%</td>
             <td class="right muted">0.85x</td>
@@ -289,7 +289,7 @@
         </tr>
         <tr class="clickable-row" data-theme="Electrical - Power Equipment" onclick="toggleDrawer('rot-out-drawer-7', this.dataset.theme, 'all')">
             <td><span class="chevron" id="chev-rot-out-drawer-7">&#9656;</span> <b>Electrical - Power Equipment</b></td>
-            <td class="muted">42 &rarr; <b style="color:#fff;">38</b></td>
+            <td class="muted" style="white-space:nowrap;">34 &rarr; 42 &rarr; <b style="color:#fff;">38</b></td>
             <td class="neg">-5</td>
             <td class="neg">-23%</td>
             <td class="right muted">0.80x</td>
@@ -299,7 +299,7 @@
         </tr>
         <tr class="clickable-row" data-theme="Aerospace &amp; Defense" onclick="toggleDrawer('rot-out-drawer-8', this.dataset.theme, 'all')">
             <td><span class="chevron" id="chev-rot-out-drawer-8">&#9656;</span> <b>Aerospace &amp; Defense</b></td>
-            <td class="muted">72 &rarr; <b style="color:#fff;">67</b></td>
+            <td class="muted" style="white-space:nowrap;">59 &rarr; 72 &rarr; <b style="color:#fff;">67</b></td>
             <td class="neg">-5</td>
             <td class="neg">-17%</td>
             <td class="right muted">0.61x</td>
@@ -309,7 +309,7 @@
         </tr>
         <tr class="clickable-row" data-theme="Software Services" onclick="toggleDrawer('rot-out-drawer-9', this.dataset.theme, 'all')">
             <td><span class="chevron" id="chev-rot-out-drawer-9">&#9656;</span> <b>Software Services</b></td>
-            <td class="muted">63 &rarr; <b style="color:#fff;">64</b></td>
+            <td class="muted" style="white-space:nowrap;">72 &rarr; 63 &rarr; <b style="color:#fff;">65</b></td>
             <td class="neg">+2</td>
             <td class="neg">-33%</td>
             <td class="right muted">0.85x</td>
@@ -333,57 +333,57 @@
             <td>13 <span class="muted">(was 10)</span></td>
             <td>10 &rarr; 3</td>
             <td>75% <span class="pos">+0</span></td>
-            <td>83 <span class="pos">+15</span></td>
+            <td>83 <span class="pos">+14</span></td>
         </tr>
         <tr id="st-drawer-0" class="drawer-row no-print" style="display:none;">
             <td colspan="5" class="drawer-cell"></td>
         </tr>
-        <tr class="clickable-row" data-theme="Hospitals" onclick="toggleDrawer('st-drawer-1', this.dataset.theme, 'above50')">
-            <td><span class="chevron" id="chev-st-drawer-1">&#9656;</span> <b>Hospitals</b></td>
+        <tr class="clickable-row" data-theme="Pharmaceuticals" onclick="toggleDrawer('st-drawer-1', this.dataset.theme, 'above50')">
+            <td><span class="chevron" id="chev-st-drawer-1">&#9656;</span> <b>Pharmaceuticals</b></td>
+            <td>13 <span class="muted">(was 7)</span></td>
+            <td>5 &rarr; 4</td>
+            <td>75% <span class="neg">-5</span></td>
+            <td>82 <span class="pos">+2</span></td>
+        </tr>
+        <tr id="st-drawer-1" class="drawer-row no-print" style="display:none;">
+            <td colspan="5" class="drawer-cell"></td>
+        </tr>
+        <tr class="clickable-row" data-theme="Hospitals" onclick="toggleDrawer('st-drawer-2', this.dataset.theme, 'above50')">
+            <td><span class="chevron" id="chev-st-drawer-2">&#9656;</span> <b>Hospitals</b></td>
             <td>13 <span class="muted">(was 10)</span></td>
             <td>11 &rarr; 7</td>
             <td>100% <span class="pos">+0</span></td>
             <td>74 <span class="pos">+8</span></td>
         </tr>
-        <tr id="st-drawer-1" class="drawer-row no-print" style="display:none;">
-            <td colspan="5" class="drawer-cell"></td>
-        </tr>
-        <tr class="clickable-row" data-theme="Pharmaceuticals" onclick="toggleDrawer('st-drawer-2', this.dataset.theme, 'above50')">
-            <td><span class="chevron" id="chev-st-drawer-2">&#9656;</span> <b>Pharmaceuticals</b></td>
-            <td>12 <span class="muted">(was 7)</span></td>
-            <td>5 &rarr; 4</td>
-            <td>75% <span class="neg">-5</span></td>
-            <td>82 <span class="pos">+2</span></td>
-        </tr>
         <tr id="st-drawer-2" class="drawer-row no-print" style="display:none;">
             <td colspan="5" class="drawer-cell"></td>
         </tr>
-        <tr class="clickable-row" data-theme="Chemicals Specialty" onclick="toggleDrawer('st-drawer-3', this.dataset.theme, 'above50')">
-            <td><span class="chevron" id="chev-st-drawer-3">&#9656;</span> <b>Chemicals Specialty</b></td>
-            <td>10 <span class="muted">(was 6)</span></td>
-            <td>3 &rarr; 10</td>
-            <td>62% <span class="neg">-8</span></td>
-            <td>69 <span class="neg">-15</span></td>
+        <tr class="clickable-row" data-theme="Jewellery" onclick="toggleDrawer('st-drawer-3', this.dataset.theme, 'above50')">
+            <td><span class="chevron" id="chev-st-drawer-3">&#9656;</span> <b>Jewellery</b></td>
+            <td>11 <span class="muted">(was 10)</span></td>
+            <td>6 &rarr; 6</td>
+            <td>25% <span class="pos">+0</span></td>
+            <td>75 <span class="neg">-3</span></td>
         </tr>
         <tr id="st-drawer-3" class="drawer-row no-print" style="display:none;">
             <td colspan="5" class="drawer-cell"></td>
         </tr>
-        <tr class="clickable-row" data-theme="Oil &amp; Gas-Refining &amp; Marketing" onclick="toggleDrawer('st-drawer-4', this.dataset.theme, 'above50')">
-            <td><span class="chevron" id="chev-st-drawer-4">&#9656;</span> <b>Oil &amp; Gas-Refining &amp; Marketing</b></td>
-            <td>10 <span class="muted">(was 7)</span></td>
-            <td>22 &rarr; 23</td>
-            <td>50% <span class="pos">+0</span></td>
-            <td>51 <span class="neg">-5</span></td>
+        <tr class="clickable-row" data-theme="Chemicals Specialty" onclick="toggleDrawer('st-drawer-4', this.dataset.theme, 'above50')">
+            <td><span class="chevron" id="chev-st-drawer-4">&#9656;</span> <b>Chemicals Specialty</b></td>
+            <td>10 <span class="muted">(was 5)</span></td>
+            <td>3 &rarr; 10</td>
+            <td>62% <span class="neg">-8</span></td>
+            <td>69 <span class="neg">-15</span></td>
         </tr>
         <tr id="st-drawer-4" class="drawer-row no-print" style="display:none;">
             <td colspan="5" class="drawer-cell"></td>
         </tr>
-        <tr class="clickable-row" data-theme="Auto Ancilaries" onclick="toggleDrawer('st-drawer-5', this.dataset.theme, 'above50')">
-            <td><span class="chevron" id="chev-st-drawer-5">&#9656;</span> <b>Auto Ancilaries</b></td>
-            <td>9 <span class="muted">(was 8)</span></td>
-            <td>9 &rarr; 8</td>
-            <td>80% <span class="pos">+5</span></td>
-            <td>71 <span class="pos">+1</span></td>
+        <tr class="clickable-row" data-theme="Oil &amp; Gas-Refining &amp; Marketing" onclick="toggleDrawer('st-drawer-5', this.dataset.theme, 'above50')">
+            <td><span class="chevron" id="chev-st-drawer-5">&#9656;</span> <b>Oil &amp; Gas-Refining &amp; Marketing</b></td>
+            <td>10 <span class="muted">(was 7)</span></td>
+            <td>22 &rarr; 23</td>
+            <td>50% <span class="pos">+0</span></td>
+            <td>51 <span class="neg">-5</span></td>
         </tr>
         <tr id="st-drawer-5" class="drawer-row no-print" style="display:none;">
             <td colspan="5" class="drawer-cell"></td>
@@ -398,8 +398,8 @@
       <tbody>
         <tr>
             <td><b>Nifty MidSmallcap 400</b></td>
-            <td>24,156.42</td>
-            <td>24,729.85</td>
+            <td>24,162.10</td>
+            <td>24,739.37</td>
             <td><span class="neg">-2.3%</span></td>
             <td class="muted">7 below</td>
             <td><span class="neg">-2.4%</span></td>
@@ -496,31 +496,31 @@
       <tbody>
         <tr>
             <td>Thu 24 Dec</td>
-            <td class="pos">103</td>
-            <td class="neg">289</td>
+            <td class="pos">102</td>
+            <td class="neg">291</td>
             <td>32%</td>
         </tr>
         <tr>
             <td>Mon 28 Dec</td>
             <td class="pos">176</td>
-            <td class="neg">215</td>
+            <td class="neg">216</td>
             <td>30%</td>
         </tr>
         <tr>
             <td>Tue 29 Dec</td>
             <td class="pos">156</td>
-            <td class="neg">231</td>
+            <td class="neg">232</td>
             <td>31%</td>
         </tr>
         <tr>
             <td>Wed 30 Dec</td>
-            <td class="pos">104</td>
+            <td class="pos">105</td>
             <td class="neg">286</td>
             <td>30%</td>
         </tr>
         <tr>
             <td>Thu 31 Dec</td>
-            <td class="pos">268</td>
+            <td class="pos">269</td>
             <td class="neg">120</td>
             <td>33%</td>
         </tr></tbody>
@@ -648,7 +648,7 @@
         <tr class="clickable-row" data-theme="Power Generation &amp; Distribution" onclick="toggleDrawer('grp-drawer-7', this.dataset.theme, 'above20')">
             <td class="muted">8</td>
             <td><span class="chevron" id="chev-grp-drawer-7">&#9656;</span> <b>Power Generation &amp; Distribution</b></td>
-            <td><span class="pos">+0.0%</span></td>
+            <td><span class="pos">+0.3%</span></td>
             <td><span class="neg">-1.0%</span></td>
             <td>
                 <div class="mini-bar-wrap">
@@ -773,25 +773,9 @@
         <tr id="grp-drawer-14" class="drawer-row no-print" style="display:none;">
             <td colspan="7" class="drawer-cell"></td>
         </tr>
-        <tr class="clickable-row" data-theme="Medical-Diversified" onclick="toggleDrawer('grp-drawer-15', this.dataset.theme, 'above20')">
+        <tr class="clickable-row" data-theme="Chemicals Specialty" onclick="toggleDrawer('grp-drawer-15', this.dataset.theme, 'above20')">
             <td class="muted">16</td>
-            <td><span class="chevron" id="chev-grp-drawer-15">&#9656;</span> <b>Medical-Diversified</b></td>
-            <td><span class="neg">-1.1%</span></td>
-            <td><span class="pos">+0.4%</span></td>
-            <td>
-                <div class="mini-bar-wrap">
-                    <div class="mini-bar" style="width:67%;"></div>
-                </div>
-            </td>
-            <td class="right">67%</td>
-            <td class="right muted">12</td>
-        </tr>
-        <tr id="grp-drawer-15" class="drawer-row no-print" style="display:none;">
-            <td colspan="7" class="drawer-cell"></td>
-        </tr>
-        <tr class="clickable-row" data-theme="Chemicals Specialty" onclick="toggleDrawer('grp-drawer-16', this.dataset.theme, 'above20')">
-            <td class="muted">17</td>
-            <td><span class="chevron" id="chev-grp-drawer-16">&#9656;</span> <b>Chemicals Specialty</b></td>
+            <td><span class="chevron" id="chev-grp-drawer-15">&#9656;</span> <b>Chemicals Specialty</b></td>
             <td><span class="neg">-1.2%</span></td>
             <td><span class="pos">+0.8%</span></td>
             <td>
@@ -802,28 +786,12 @@
             <td class="right">31%</td>
             <td class="right muted">13</td>
         </tr>
-        <tr id="grp-drawer-16" class="drawer-row no-print" style="display:none;">
+        <tr id="grp-drawer-15" class="drawer-row no-print" style="display:none;">
             <td colspan="7" class="drawer-cell"></td>
         </tr>
-        <tr class="clickable-row" data-theme="Diversified Commercial Services" onclick="toggleDrawer('grp-drawer-17', this.dataset.theme, 'above20')">
-            <td class="muted">18</td>
-            <td><span class="chevron" id="chev-grp-drawer-17">&#9656;</span> <b>Diversified Commercial Services</b></td>
-            <td><span class="neg">-1.2%</span></td>
-            <td><span class="pos">+7.3%</span></td>
-            <td>
-                <div class="mini-bar-wrap">
-                    <div class="mini-bar" style="width:50%;"></div>
-                </div>
-            </td>
-            <td class="right">50%</td>
-            <td class="right muted">4</td>
-        </tr>
-        <tr id="grp-drawer-17" class="drawer-row no-print" style="display:none;">
-            <td colspan="7" class="drawer-cell"></td>
-        </tr>
-        <tr class="clickable-row" data-theme="Personal Care" onclick="toggleDrawer('grp-drawer-18', this.dataset.theme, 'above20')">
-            <td class="muted">19</td>
-            <td><span class="chevron" id="chev-grp-drawer-18">&#9656;</span> <b>Personal Care</b></td>
+        <tr class="clickable-row" data-theme="Personal Care" onclick="toggleDrawer('grp-drawer-16', this.dataset.theme, 'above20')">
+            <td class="muted">17</td>
+            <td><span class="chevron" id="chev-grp-drawer-16">&#9656;</span> <b>Personal Care</b></td>
             <td><span class="neg">-1.2%</span></td>
             <td><span class="neg">-2.4%</span></td>
             <td>
@@ -834,12 +802,12 @@
             <td class="right">22%</td>
             <td class="right muted">9</td>
         </tr>
-        <tr id="grp-drawer-18" class="drawer-row no-print" style="display:none;">
+        <tr id="grp-drawer-16" class="drawer-row no-print" style="display:none;">
             <td colspan="7" class="drawer-cell"></td>
         </tr>
-        <tr class="clickable-row" data-theme="Industrial Products &amp; Manufacturing" onclick="toggleDrawer('grp-drawer-19', this.dataset.theme, 'above20')">
-            <td class="muted">20</td>
-            <td><span class="chevron" id="chev-grp-drawer-19">&#9656;</span> <b>Industrial Products &amp; Manufacturing</b></td>
+        <tr class="clickable-row" data-theme="Industrial Products &amp; Manufacturing" onclick="toggleDrawer('grp-drawer-17', this.dataset.theme, 'above20')">
+            <td class="muted">18</td>
+            <td><span class="chevron" id="chev-grp-drawer-17">&#9656;</span> <b>Industrial Products &amp; Manufacturing</b></td>
             <td><span class="neg">-1.2%</span></td>
             <td><span class="pos">+0.4%</span></td>
             <td>
@@ -850,12 +818,12 @@
             <td class="right">47%</td>
             <td class="right muted">17</td>
         </tr>
-        <tr id="grp-drawer-19" class="drawer-row no-print" style="display:none;">
+        <tr id="grp-drawer-17" class="drawer-row no-print" style="display:none;">
             <td colspan="7" class="drawer-cell"></td>
         </tr>
-        <tr class="clickable-row" data-theme="Cement" onclick="toggleDrawer('grp-drawer-20', this.dataset.theme, 'above20')">
-            <td class="muted">21</td>
-            <td><span class="chevron" id="chev-grp-drawer-20">&#9656;</span> <b>Cement</b></td>
+        <tr class="clickable-row" data-theme="Cement" onclick="toggleDrawer('grp-drawer-18', this.dataset.theme, 'above20')">
+            <td class="muted">19</td>
+            <td><span class="chevron" id="chev-grp-drawer-18">&#9656;</span> <b>Cement</b></td>
             <td><span class="neg">-1.3%</span></td>
             <td><span class="neg">-4.8%</span></td>
             <td>
@@ -866,12 +834,28 @@
             <td class="right">14%</td>
             <td class="right muted">7</td>
         </tr>
-        <tr id="grp-drawer-20" class="drawer-row no-print" style="display:none;">
+        <tr id="grp-drawer-18" class="drawer-row no-print" style="display:none;">
             <td colspan="7" class="drawer-cell"></td>
         </tr>
-        <tr class="clickable-row" data-theme="Iron &amp; Steel" onclick="toggleDrawer('grp-drawer-21', this.dataset.theme, 'above20')">
-            <td class="muted">22</td>
-            <td><span class="chevron" id="chev-grp-drawer-21">&#9656;</span> <b>Iron &amp; Steel</b></td>
+        <tr class="clickable-row" data-theme="Diversified Commercial Services" onclick="toggleDrawer('grp-drawer-19', this.dataset.theme, 'above20')">
+            <td class="muted">20</td>
+            <td><span class="chevron" id="chev-grp-drawer-19">&#9656;</span> <b>Diversified Commercial Services</b></td>
+            <td><span class="neg">-1.5%</span></td>
+            <td><span class="pos">+7.5%</span></td>
+            <td>
+                <div class="mini-bar-wrap">
+                    <div class="mini-bar" style="width:75%;"></div>
+                </div>
+            </td>
+            <td class="right">75%</td>
+            <td class="right muted">4</td>
+        </tr>
+        <tr id="grp-drawer-19" class="drawer-row no-print" style="display:none;">
+            <td colspan="7" class="drawer-cell"></td>
+        </tr>
+        <tr class="clickable-row" data-theme="Iron &amp; Steel" onclick="toggleDrawer('grp-drawer-20', this.dataset.theme, 'above20')">
+            <td class="muted">21</td>
+            <td><span class="chevron" id="chev-grp-drawer-20">&#9656;</span> <b>Iron &amp; Steel</b></td>
             <td><span class="neg">-1.5%</span></td>
             <td><span class="pos">+0.0%</span></td>
             <td>
@@ -882,12 +866,12 @@
             <td class="right">22%</td>
             <td class="right muted">18</td>
         </tr>
-        <tr id="grp-drawer-21" class="drawer-row no-print" style="display:none;">
+        <tr id="grp-drawer-20" class="drawer-row no-print" style="display:none;">
             <td colspan="7" class="drawer-cell"></td>
         </tr>
-        <tr class="clickable-row" data-theme="NBFC" onclick="toggleDrawer('grp-drawer-22', this.dataset.theme, 'above20')">
-            <td class="muted">23</td>
-            <td><span class="chevron" id="chev-grp-drawer-22">&#9656;</span> <b>NBFC</b></td>
+        <tr class="clickable-row" data-theme="NBFC" onclick="toggleDrawer('grp-drawer-21', this.dataset.theme, 'above20')">
+            <td class="muted">22</td>
+            <td><span class="chevron" id="chev-grp-drawer-21">&#9656;</span> <b>NBFC</b></td>
             <td><span class="neg">-1.7%</span></td>
             <td><span class="neg">-2.6%</span></td>
             <td>
@@ -898,12 +882,12 @@
             <td class="right">15%</td>
             <td class="right muted">13</td>
         </tr>
-        <tr id="grp-drawer-22" class="drawer-row no-print" style="display:none;">
+        <tr id="grp-drawer-21" class="drawer-row no-print" style="display:none;">
             <td colspan="7" class="drawer-cell"></td>
         </tr>
-        <tr class="clickable-row" data-theme="Oil &amp; Gas-Refining &amp; Marketing" onclick="toggleDrawer('grp-drawer-23', this.dataset.theme, 'above20')">
-            <td class="muted">24</td>
-            <td><span class="chevron" id="chev-grp-drawer-23">&#9656;</span> <b>Oil &amp; Gas-Refining &amp; Marketing</b></td>
+        <tr class="clickable-row" data-theme="Oil &amp; Gas-Refining &amp; Marketing" onclick="toggleDrawer('grp-drawer-22', this.dataset.theme, 'above20')">
+            <td class="muted">23</td>
+            <td><span class="chevron" id="chev-grp-drawer-22">&#9656;</span> <b>Oil &amp; Gas-Refining &amp; Marketing</b></td>
             <td><span class="neg">-1.7%</span></td>
             <td><span class="pos">+2.6%</span></td>
             <td>
@@ -913,6 +897,22 @@
             </td>
             <td class="right">25%</td>
             <td class="right muted">4</td>
+        </tr>
+        <tr id="grp-drawer-22" class="drawer-row no-print" style="display:none;">
+            <td colspan="7" class="drawer-cell"></td>
+        </tr>
+        <tr class="clickable-row" data-theme="Medical-Diversified" onclick="toggleDrawer('grp-drawer-23', this.dataset.theme, 'above20')">
+            <td class="muted">24</td>
+            <td><span class="chevron" id="chev-grp-drawer-23">&#9656;</span> <b>Medical-Diversified</b></td>
+            <td><span class="neg">-1.8%</span></td>
+            <td><span class="neu">0.0%</span></td>
+            <td>
+                <div class="mini-bar-wrap">
+                    <div class="mini-bar" style="width:64%;"></div>
+                </div>
+            </td>
+            <td class="right">64%</td>
+            <td class="right muted">11</td>
         </tr>
         <tr id="grp-drawer-23" class="drawer-row no-print" style="display:none;">
             <td colspan="7" class="drawer-cell"></td>
@@ -1245,7 +1245,7 @@
 </div>
 
 <script>
-const GROUP_STOCKS = {"Aerospace & Defense": [{"symbol": "DATAPATTNS", "rs": 85, "wk": -2.7, "above20": true, "above50": true}, {"symbol": "ASTRAMICRO", "rs": 84, "wk": 3.8, "above20": true, "above50": true}, {"symbol": "ZENTEC", "rs": 74, "wk": -7.5, "above20": false, "above50": true}, {"symbol": "MTARTECH", "rs": 60, "wk": -2.6, "above20": true, "above50": true}, {"symbol": "APOLLO", "rs": 54, "wk": -2.0, "above20": false, "above50": false}, {"symbol": "BDL", "rs": 47, "wk": -4.7, "above20": false, "above50": false}], "Agro chemicals": [{"symbol": "BAYERCROP", "rs": 55, "wk": 2.8, "above20": true, "above50": true}, {"symbol": "PARADEEP", "rs": 30, "wk": -4.3, "above20": false, "above50": false}, {"symbol": "UPL", "rs": 21, "wk": -2.7, "above20": false, "above50": false}, {"symbol": "SUMICHEM", "rs": 8, "wk": -3.5, "above20": false, "above50": false}, {"symbol": "PIIND", "rs": 0, "wk": -2.6, "above20": false, "above50": false}], "Auto Ancilaries": [{"symbol": "LUMAXTECH", "rs": 98, "wk": 11.6, "above20": true, "above50": true}, {"symbol": "SONACOMS", "rs": 92, "wk": 5.6, "above20": true, "above50": true}, {"symbol": "DHOOTTRANS", "rs": 89, "wk": 0.1, "above20": true, "above50": true}, {"symbol": "ASAHIINDIA", "rs": 89, "wk": -1.7, "above20": false, "above50": true}, {"symbol": "SANSERA", "rs": 88, "wk": 2.6, "above20": true, "above50": true}, {"symbol": "UNOMINDA", "rs": 87, "wk": 5.9, "above20": true, "above50": true}, {"symbol": "MINDACORP", "rs": 87, "wk": 0.2, "above20": true, "above50": true}, {"symbol": "ENDURANCE", "rs": 82, "wk": 8.2, "above20": true, "above50": true}, {"symbol": "GABRIEL", "rs": 79, "wk": 7.1, "above20": true, "above50": true}, {"symbol": "BELRISE", "rs": 76, "wk": -1.6, "above20": true, "above50": true}, {"symbol": "SEDEMAC", "rs": 67, "wk": 0.5, "above20": true, "above50": true}, {"symbol": "TENNIND", "rs": 65, "wk": 12.9, "above20": true, "above50": true}, {"symbol": "SHRIPISTON", "rs": 61, "wk": 5.5, "above20": true, "above50": true}, {"symbol": "EXIDEIND", "rs": 52, "wk": 1.1, "above20": true, "above50": true}, {"symbol": "CIEINDIA", "rs": 50, "wk": -0.4, "above20": false, "above50": true}, {"symbol": "BAJAJNIV", "rs": 50, "wk": -1.8, "above20": false, "above50": true}, {"symbol": "TVSHLTD", "rs": 37, "wk": -0.0, "above20": false, "above50": false}, {"symbol": "SUNDRMFAST", "rs": 19, "wk": -1.9, "above20": false, "above50": false}, {"symbol": "ZFCVINDIA", "rs": 17, "wk": 1.6, "above20": false, "above50": false}, {"symbol": "TIINDIA", "rs": 10, "wk": -2.6, "above20": false, "above50": false}], "Auto Manufacturers": [{"symbol": "FORCEMOT", "rs": 99, "wk": 1.8, "above20": true, "above50": true}, {"symbol": "ATHERENERG", "rs": 98, "wk": -2.9, "above20": true, "above50": true}, {"symbol": "HEROMOTOCO", "rs": 52, "wk": 1.5, "above20": false, "above50": false}, {"symbol": "TMPV", "rs": 23, "wk": -2.6, "above20": false, "above50": false}, {"symbol": "ASHOKLEY", "rs": 22, "wk": -6.0, "above20": false, "above50": false}, {"symbol": "OLAELEC", "rs": 3, "wk": -8.9, "above20": false, "above50": false}], "Breweries & Distilleries": [{"symbol": "ABDL", "rs": 83, "wk": 1.1, "above20": true, "above50": true}, {"symbol": "UBL", "rs": 59, "wk": -1.4, "above20": false, "above50": false}, {"symbol": "RADICO", "rs": 49, "wk": 0.9, "above20": false, "above50": false}, {"symbol": "UNITDSPR", "rs": 42, "wk": -3.6, "above20": false, "above50": false}, {"symbol": "CARLINDIA", "rs": 0, "wk": 0.0, "above20": false, "above50": false}], "Cables - Electricals": [{"symbol": "POLYCAB", "rs": 27, "wk": 2.2, "above20": false, "above50": false}, {"symbol": "KEI", "rs": 13, "wk": 4.2, "above20": true, "above50": false}, {"symbol": "FINCABLES", "rs": 2, "wk": -4.9, "above20": false, "above50": false}, {"symbol": "RRKABEL", "rs": 1, "wk": 0.1, "above20": false, "above50": false}], "Cement": [{"symbol": "JSWCEMENT", "rs": 77, "wk": 3.0, "above20": true, "above50": true}, {"symbol": "JKCEMENT", "rs": 57, "wk": 0.2, "above20": false, "above50": false}, {"symbol": "SHREECEM", "rs": 52, "wk": -1.3, "above20": false, "above50": false}, {"symbol": "ACC", "rs": 19, "wk": -2.2, "above20": false, "above50": false}, {"symbol": "AMBUJACEM", "rs": 19, "wk": -3.0, "above20": false, "above50": false}, {"symbol": "RAMCOCEM", "rs": 11, "wk": -4.7, "above20": false, "above50": false}, {"symbol": "DALBHARAT", "rs": 10, "wk": 0.9, "above20": false, "above50": false}], "Chemicals Specialty": [{"symbol": "FINEORG", "rs": 96, "wk": 5.4, "above20": true, "above50": true}, {"symbol": "NAVINFLUOR", "rs": 95, "wk": -5.0, "above20": false, "above50": true}, {"symbol": "ACUTAAS", "rs": 94, "wk": -6.0, "above20": false, "above50": true}, {"symbol": "FLUOROCHEM", "rs": 90, "wk": -1.6, "above20": true, "above50": true}, {"symbol": "AETHER", "rs": 87, "wk": 4.7, "above20": true, "above50": true}, {"symbol": "PRIVISCL", "rs": 78, "wk": -1.1, "above20": true, "above50": true}, {"symbol": "ANURAS", "rs": 69, "wk": -6.6, "above20": false, "above50": false}, {"symbol": "DEEPAKNTR", "rs": 63, "wk": -0.4, "above20": false, "above50": true}, {"symbol": "SRF", "rs": 55, "wk": -0.3, "above20": false, "above50": false}, {"symbol": "TATACHEM", "rs": 55, "wk": -1.2, "above20": false, "above50": false}, {"symbol": "AARTIIND", "rs": 32, "wk": -2.5, "above20": false, "above50": false}, {"symbol": "HSCL", "rs": 17, "wk": 2.7, "above20": false, "above50": true}, {"symbol": "ATUL", "rs": 9, "wk": -2.3, "above20": false, "above50": false}], "Civil Construction": [{"symbol": "CEMPRO", "rs": 73, "wk": -1.8, "above20": true, "above50": true}, {"symbol": "GMRAIRPORT", "rs": 48, "wk": -0.2, "above20": false, "above50": false}, {"symbol": "KPIL", "rs": 34, "wk": -3.2, "above20": false, "above50": false}, {"symbol": "NBCC", "rs": 22, "wk": -4.1, "above20": false, "above50": false}, {"symbol": "IRB", "rs": 20, "wk": -7.5, "above20": false, "above50": false}], "Diversified Commercial Services": [{"symbol": "URBANCO", "rs": 91, "wk": -1.2, "above20": true, "above50": true}, {"symbol": "ENGINERSIN", "rs": 70, "wk": 4.3, "above20": true, "above50": true}, {"symbol": "CMPDI", "rs": 58, "wk": -4.9, "above20": false, "above50": true}, {"symbol": "ZETWERK", "rs": 0, "wk": 0.0, "above20": false, "above50": false}], "EMS": [{"symbol": "PGEL", "rs": 61, "wk": -5.0, "above20": false, "above50": false}, {"symbol": "SYRMA", "rs": 42, "wk": -2.7, "above20": false, "above50": true}, {"symbol": "AVALON", "rs": 30, "wk": -13.2, "above20": false, "above50": true}, {"symbol": "AMBER", "rs": 23, "wk": -5.0, "above20": false, "above50": false}, {"symbol": "DIXON", "rs": 21, "wk": -5.8, "above20": false, "above50": false}, {"symbol": "KAYNES", "rs": 1, "wk": -14.2, "above20": false, "above50": false}], "Electrical - Power Equipment": [{"symbol": "DIACABS", "rs": 78, "wk": -3.6, "above20": false, "above50": true}, {"symbol": "MSUMI", "rs": 71, "wk": -8.9, "above20": false, "above50": false}, {"symbol": "QPOWER", "rs": 68, "wk": -1.6, "above20": false, "above50": true}, {"symbol": "GRAPHITE", "rs": 47, "wk": -3.0, "above20": false, "above50": false}, {"symbol": "HAVELLS", "rs": 46, "wk": 0.3, "above20": false, "above50": false}, {"symbol": "HBLENGINE", "rs": 40, "wk": 3.7, "above20": true, "above50": false}, {"symbol": "GVT&D", "rs": 38, "wk": -4.4, "above20": false, "above50": false}, {"symbol": "SCHNEIDER", "rs": 24, "wk": -0.4, "above20": false, "above50": false}, {"symbol": "APARINDS", "rs": 16, "wk": -5.0, "above20": false, "above50": false}, {"symbol": "TDPOWERSYS", "rs": 10, "wk": -9.4, "above20": false, "above50": false}, {"symbol": "PREMIERENE", "rs": 5, "wk": -1.0, "above20": false, "above50": false}, {"symbol": "WAAREEENER", "rs": 4, "wk": -5.3, "above20": false, "above50": false}, {"symbol": "EMMVEE", "rs": 3, "wk": -4.7, "above20": false, "above50": false}], "Fertilizers": [{"symbol": "COROMANDEL", "rs": 66, "wk": -4.5, "above20": false, "above50": true}, {"symbol": "DEEPAKFERT", "rs": 59, "wk": 1.4, "above20": false, "above50": true}, {"symbol": "FACT", "rs": 51, "wk": -6.6, "above20": false, "above50": false}, {"symbol": "CHAMBLFERT", "rs": 6, "wk": -4.6, "above20": false, "above50": false}], "Finance & Investment": [{"symbol": "ANANDRATHI", "rs": 81, "wk": -0.5, "above20": true, "above50": true}, {"symbol": "KFINTECH", "rs": 76, "wk": 0.2, "above20": true, "above50": true}, {"symbol": "NUVAMA", "rs": 71, "wk": 1.6, "above20": true, "above50": false}, {"symbol": "ABCAPITAL", "rs": 68, "wk": 1.6, "above20": false, "above50": true}, {"symbol": "CAMS", "rs": 59, "wk": -4.7, "above20": false, "above50": false}, {"symbol": "LTF", "rs": 35, "wk": 2.2, "above20": false, "above50": false}, {"symbol": "TATAINVEST", "rs": 22, "wk": -3.6, "above20": false, "above50": false}, {"symbol": "HDBFS", "rs": 4, "wk": -5.2, "above20": false, "above50": false}], "Financial Services-Specialty": [{"symbol": "IGIL", "rs": 97, "wk": -3.5, "above20": false, "above50": true}, {"symbol": "MCX", "rs": 87, "wk": -2.2, "above20": false, "above50": true}, {"symbol": "CDSL", "rs": 65, "wk": -2.9, "above20": false, "above50": false}, {"symbol": "PAYTM", "rs": 64, "wk": 1.2, "above20": true, "above50": false}, {"symbol": "PINELABS", "rs": 29, "wk": -4.8, "above20": false, "above50": false}], "Food Products": [{"symbol": "MILKYMIST", "rs": 63, "wk": 3.3, "above20": true, "above50": true}, {"symbol": "LTFOODS", "rs": 58, "wk": 0.3, "above20": false, "above50": false}, {"symbol": "ZYDUSWELL", "rs": 11, "wk": -4.0, "above20": false, "above50": false}, {"symbol": "PATANJALI", "rs": 1, "wk": -14.4, "above20": false, "above50": false}], "General Insurance": [{"symbol": "STARHEALTH", "rs": 81, "wk": 0.6, "above20": true, "above50": true}, {"symbol": "ICICIGI", "rs": 76, "wk": 4.1, "above20": true, "above50": true}, {"symbol": "POLICYBZR", "rs": 72, "wk": 4.9, "above20": true, "above50": true}, {"symbol": "NIVABUPA", "rs": 58, "wk": 3.6, "above20": true, "above50": true}, {"symbol": "GICRE", "rs": 45, "wk": -2.8, "above20": false, "above50": false}, {"symbol": "GODIGIT", "rs": 43, "wk": 1.5, "above20": true, "above50": false}, {"symbol": "NIACL", "rs": 7, "wk": -3.9, "above20": false, "above50": false}], "Hospitals": [{"symbol": "MOLBIO", "rs": 85, "wk": -2.0, "above20": true, "above50": true}, {"symbol": "AGARWALEYE", "rs": 81, "wk": 0.1, "above20": true, "above50": true}, {"symbol": "ASTERDM", "rs": 79, "wk": -0.2, "above20": true, "above50": true}, {"symbol": "MANIPALHOS", "rs": 75, "wk": 2.4, "above20": true, "above50": true}, {"symbol": "MEDANTA", "rs": 75, "wk": 1.2, "above20": true, "above50": true}, {"symbol": "MAXHEALTH", "rs": 74, "wk": 0.6, "above20": true, "above50": true}, {"symbol": "NH", "rs": 72, "wk": 0.8, "above20": false, "above50": true}, {"symbol": "FORTIS", "rs": 72, "wk": 0.5, "above20": true, "above50": true}, {"symbol": "KIMS", "rs": 63, "wk": 3.4, "above20": true, "above50": true}, {"symbol": "RAINBOW", "rs": 44, "wk": -0.4, "above20": false, "above50": true}], "Hotels": [{"symbol": "THELEELA", "rs": 98, "wk": 2.0, "above20": true, "above50": true}, {"symbol": "ITCHOTELS", "rs": 91, "wk": 1.8, "above20": true, "above50": true}, {"symbol": "EIHOTEL", "rs": 86, "wk": 0.2, "above20": false, "above50": true}, {"symbol": "CHALET", "rs": 72, "wk": 1.7, "above20": true, "above50": true}, {"symbol": "PRISMOYO", "rs": 0, "wk": 0.0, "above20": false, "above50": false}], "Housing Finance": [{"symbol": "PNBHOUSING", "rs": 62, "wk": 1.8, "above20": false, "above50": false}, {"symbol": "LICHSGFIN", "rs": 52, "wk": 3.2, "above20": false, "above50": false}, {"symbol": "CHOLAHLDNG", "rs": 41, "wk": -2.6, "above20": false, "above50": false}, {"symbol": "BAJAJHFL", "rs": 38, "wk": 0.2, "above20": false, "above50": false}, {"symbol": "SUNDARMFIN", "rs": 31, "wk": -2.0, "above20": false, "above50": false}, {"symbol": "AADHARHFC", "rs": 30, "wk": -1.5, "above20": false, "above50": false}, {"symbol": "HUDCO", "rs": 27, "wk": 1.3, "above20": false, "above50": false}, {"symbol": "SAMMAANCAP", "rs": 18, "wk": -0.2, "above20": false, "above50": false}, {"symbol": "PIRAMALFIN", "rs": 15, "wk": -2.2, "above20": false, "above50": false}], "Industrial Products & Manufacturing": [{"symbol": "CRAFTSMAN", "rs": 95, "wk": 5.4, "above20": true, "above50": true}, {"symbol": "INOXINDIA", "rs": 93, "wk": -2.5, "above20": true, "above50": true}, {"symbol": "CPPLUS", "rs": 88, "wk": 3.3, "above20": true, "above50": true}, {"symbol": "INDOMIM", "rs": 88, "wk": -5.3, "above20": true, "above50": true}, {"symbol": "BEML", "rs": 86, "wk": -1.9, "above20": false, "above50": true}, {"symbol": "JYOTICNC", "rs": 84, "wk": 3.4, "above20": true, "above50": true}, {"symbol": "ACE", "rs": 75, "wk": 2.4, "above20": true, "above50": true}, {"symbol": "LMW", "rs": 69, "wk": -1.2, "above20": false, "above50": true}, {"symbol": "TIMKEN", "rs": 57, "wk": 1.7, "above20": true, "above50": true}, {"symbol": "AEQUS", "rs": 31, "wk": -1.6, "above20": true, "above50": true}, {"symbol": "ESCORTS", "rs": 30, "wk": 0.8, "above20": false, "above50": false}, {"symbol": "SKFINDUS", "rs": 28, "wk": -5.2, "above20": false, "above50": true}, {"symbol": "ELGIEQUIP", "rs": 26, "wk": -2.1, "above20": false, "above50": false}, {"symbol": "GRINDWELL", "rs": 25, "wk": -1.1, "above20": false, "above50": false}, {"symbol": "CARBORUNIV", "rs": 15, "wk": 1.5, "above20": false, "above50": false}, {"symbol": "THERMAX", "rs": 6, "wk": -3.5, "above20": false, "above50": false}, {"symbol": "KIRLOSENG", "rs": 4, "wk": -4.3, "above20": false, "above50": false}], "Investment Banking & Broking": [{"symbol": "ANGELONE", "rs": 97, "wk": 2.6, "above20": false, "above50": true}, {"symbol": "MOTILALOFS", "rs": 95, "wk": 3.5, "above20": true, "above50": true}, {"symbol": "JSWHL", "rs": 80, "wk": -6.5, "above20": true, "above50": true}, {"symbol": "CHOICEIN", "rs": 47, "wk": -1.0, "above20": false, "above50": false}], "Iron & Steel": [{"symbol": "RKFORGE", "rs": 93, "wk": 3.0, "above20": true, "above50": true}, {"symbol": "PTCIL", "rs": 85, "wk": -2.8, "above20": true, "above50": true}, {"symbol": "SHYAMMETL", "rs": 82, "wk": -1.3, "above20": false, "above50": false}, {"symbol": "JINDALSTEL", "rs": 46, "wk": -0.1, "above20": false, "above50": false}, {"symbol": "KIOCL", "rs": 44, "wk": 4.0, "above20": true, "above50": false}, {"symbol": "JSL", "rs": 39, "wk": -1.1, "above20": false, "above50": false}, {"symbol": "AZAD", "rs": 38, "wk": -10.2, "above20": false, "above50": false}, {"symbol": "BHARATFORG", "rs": 37, "wk": -3.4, "above20": false, "above50": true}, {"symbol": "SARDAEN", "rs": 28, "wk": -1.6, "above20": false, "above50": false}, {"symbol": "GPIL", "rs": 26, "wk": -4.6, "above20": false, "above50": false}, {"symbol": "HAPPYFORGE", "rs": 23, "wk": -4.6, "above20": false, "above50": false}, {"symbol": "WELCORP", "rs": 20, "wk": 1.2, "above20": true, "above50": true}, {"symbol": "JINDALSAW", "rs": 13, "wk": -1.4, "above20": false, "above50": false}, {"symbol": "AIAENG", "rs": 12, "wk": -0.6, "above20": false, "above50": false}, {"symbol": "LLOYDSME", "rs": 12, "wk": -6.3, "above20": false, "above50": false}, {"symbol": "SAIL", "rs": 11, "wk": -5.0, "above20": false, "above50": false}, {"symbol": "RATNAMANI", "rs": 7, "wk": -0.1, "above20": false, "above50": false}, {"symbol": "APLAPOLLO", "rs": 3, "wk": -3.0, "above20": false, "above50": false}], "Jewellery": [{"symbol": "KALYANKJIL", "rs": 89, "wk": -3.0, "above20": false, "above50": true}, {"symbol": "SKYGOLD", "rs": 75, "wk": -1.1, "above20": false, "above50": false}, {"symbol": "LALITHAA", "rs": 8, "wk": -3.2, "above20": false, "above50": false}, {"symbol": "ANJALILAB", "rs": 0, "wk": 0.0, "above20": false, "above50": false}], "Logistics": [{"symbol": "AEGISLOG", "rs": 92, "wk": 5.5, "above20": true, "above50": true}, {"symbol": "SHADOWFAX", "rs": 88, "wk": 3.2, "above20": true, "above50": true}, {"symbol": "DELHIVERY", "rs": 78, "wk": 0.7, "above20": false, "above50": true}, {"symbol": "CONCOR", "rs": 24, "wk": -2.2, "above20": false, "above50": false}], "Medical-Diversified": [{"symbol": "PPLPHARMA", "rs": 94, "wk": -0.2, "above20": true, "above50": true}, {"symbol": "JUBLPHARMA", "rs": 71, "wk": -2.6, "above20": true, "above50": true}, {"symbol": "DRREDDY", "rs": 70, "wk": -2.2, "above20": false, "above50": false}, {"symbol": "NEULANDLAB", "rs": 70, "wk": -3.4, "above20": true, "above50": true}, {"symbol": "NATCOPHARM", "rs": 68, "wk": 1.3, "above20": true, "above50": true}, {"symbol": "ABBOTINDIA", "rs": 62, "wk": 1.7, "above20": true, "above50": true}, {"symbol": "ALKEM", "rs": 62, "wk": -0.3, "above20": true, "above50": true}, {"symbol": "GLAXO", "rs": 56, "wk": 6.0, "above20": true, "above50": true}, {"symbol": "ASTRAZEN", "rs": 51, "wk": 0.6, "above20": true, "above50": true}, {"symbol": "GRANULES", "rs": 45, "wk": -5.8, "above20": false, "above50": false}, {"symbol": "SHILPAMED", "rs": 33, "wk": -2.4, "above20": false, "above50": true}, {"symbol": "PFIZER", "rs": 29, "wk": -1.8, "above20": false, "above50": false}], "Mining/Minerals": [{"symbol": "VEDL", "rs": 29, "wk": 2.8, "above20": false, "above50": false}, {"symbol": "NMDC", "rs": 15, "wk": -2.5, "above20": false, "above50": false}, {"symbol": "GMDCLTD", "rs": 14, "wk": 0.1, "above20": false, "above50": false}, {"symbol": "HINDCOPPER", "rs": 6, "wk": -1.6, "above20": false, "above50": false}, {"symbol": "MAHACOAL", "rs": 0, "wk": 0.0, "above20": false, "above50": false}], "NBFC": [{"symbol": "POONAWALLA", "rs": 83, "wk": -3.4, "above20": true, "above50": true}, {"symbol": "IREDA", "rs": 53, "wk": -2.2, "above20": false, "above50": false}, {"symbol": "PFC", "rs": 43, "wk": 1.2, "above20": false, "above50": false}, {"symbol": "CGCL", "rs": 37, "wk": 3.1, "above20": true, "above50": false}, {"symbol": "RECLTD", "rs": 34, "wk": -1.7, "above20": false, "above50": false}, {"symbol": "MUTHOOTFIN", "rs": 26, "wk": -0.2, "above20": false, "above50": false}, {"symbol": "SBICARD", "rs": 26, "wk": -2.8, "above20": false, "above50": false}, {"symbol": "AIIL", "rs": 22, "wk": -5.8, "above20": false, "above50": false}, {"symbol": "M&MFIN", "rs": 9, "wk": 2.2, "above20": false, "above50": false}, {"symbol": "IIFL", "rs": 6, "wk": -1.1, "above20": false, "above50": false}, {"symbol": "MANAPPURAM", "rs": 5, "wk": -7.6, "above20": false, "above50": false}, {"symbol": "CREDITACC", "rs": 2, "wk": -0.3, "above20": false, "above50": false}, {"symbol": "IFCI", "rs": 2, "wk": -6.7, "above20": false, "above50": false}], "Oil & Gas-Refining & Marketing": [{"symbol": "PETRONET", "rs": 86, "wk": -0.7, "above20": false, "above50": true}, {"symbol": "HINDPETRO", "rs": 81, "wk": 1.2, "above20": true, "above50": true}, {"symbol": "MRPL", "rs": 21, "wk": -4.5, "above20": false, "above50": false}, {"symbol": "CHENNPETRO", "rs": 14, "wk": -2.8, "above20": false, "above50": false}], "PSU Banks": [{"symbol": "BANKINDIA", "rs": 89, "wk": -2.8, "above20": false, "above50": true}, {"symbol": "MAHABANK", "rs": 69, "wk": -3.8, "above20": false, "above50": false}, {"symbol": "CENTRALBK", "rs": 64, "wk": -0.3, "above20": false, "above50": false}, {"symbol": "CANBK", "rs": 56, "wk": -2.8, "above20": false, "above50": false}, {"symbol": "UCOBANK", "rs": 36, "wk": -3.4, "above20": false, "above50": false}, {"symbol": "PSB", "rs": 25, "wk": -2.4, "above20": false, "above50": false}, {"symbol": "IOB", "rs": 20, "wk": -1.8, "above20": false, "above50": false}], "Personal Care": [{"symbol": "HONASA", "rs": 91, "wk": 1.0, "above20": true, "above50": true}, {"symbol": "EMAMILTD", "rs": 78, "wk": 7.0, "above20": true, "above50": true}, {"symbol": "GILLETTE", "rs": 65, "wk": -2.7, "above20": false, "above50": false}, {"symbol": "PGHH", "rs": 51, "wk": 2.0, "above20": false, "above50": false}, {"symbol": "DABUR", "rs": 51, "wk": -2.3, "above20": false, "above50": false}, {"symbol": "GODREJCP", "rs": 48, "wk": -4.0, "above20": false, "above50": false}, {"symbol": "COLPAL", "rs": 24, "wk": -1.2, "above20": false, "above50": false}, {"symbol": "AWL", "rs": 19, "wk": -0.3, "above20": false, "above50": false}, {"symbol": "CUPID", "rs": 4, "wk": -51.5, "above20": false, "above50": false}], "Pharmaceuticals": [{"symbol": "GLENMARK", "rs": 98, "wk": 1.0, "above20": true, "above50": true}, {"symbol": "SAILIFE", "rs": 97, "wk": -1.4, "above20": true, "above50": true}, {"symbol": "SUDEEPPHRM", "rs": 96, "wk": 4.0, "above20": true, "above50": true}, {"symbol": "APLLTD", "rs": 96, "wk": -4.7, "above20": true, "above50": true}, {"symbol": "RUBICON", "rs": 95, "wk": -0.9, "above20": true, "above50": true}, {"symbol": "COHANCE", "rs": 94, "wk": -0.4, "above20": true, "above50": true}, {"symbol": "CORONA", "rs": 92, "wk": 1.4, "above20": true, "above50": true}, {"symbol": "ANTHEM", "rs": 91, "wk": -0.7, "above20": true, "above50": true}, {"symbol": "ALIVUS", "rs": 82, "wk": 3.7, "above20": true, "above50": true}, {"symbol": "GLAND", "rs": 82, "wk": 0.6, "above20": true, "above50": true}, {"symbol": "EMCURE", "rs": 79, "wk": -3.7, "above20": false, "above50": true}, {"symbol": "AUROPHARMA", "rs": 77, "wk": -0.8, "above20": true, "above50": true}, {"symbol": "AKUMS", "rs": 77, "wk": -5.9, "above20": false, "above50": true}, {"symbol": "WOCKPHARMA", "rs": 63, "wk": -1.5, "above20": false, "above50": true}, {"symbol": "LUPIN", "rs": 62, "wk": -1.8, "above20": false, "above50": true}, {"symbol": "IPCALAB", "rs": 41, "wk": 0.6, "above20": false, "above50": false}, {"symbol": "AJANTPHARM", "rs": 40, "wk": -0.2, "above20": true, "above50": false}, {"symbol": "ONESOURCE", "rs": 25, "wk": 2.6, "above20": false, "above50": false}, {"symbol": "CAPLIPOINT", "rs": 2, "wk": 1.0, "above20": false, "above50": false}, {"symbol": "ENCUBE", "rs": 0, "wk": 0.0, "above20": false, "above50": false}], "Power Generation & Distribution": [{"symbol": "TORNTPOWER", "rs": 59, "wk": 10.0, "above20": true, "above50": true}, {"symbol": "JSWENERGY", "rs": 50, "wk": 0.6, "above20": false, "above50": false}, {"symbol": "CLEANMAX", "rs": 39, "wk": 0.0, "above20": true, "above50": true}, {"symbol": "JNPR", "rs": 39, "wk": -0.6, "above20": true, "above50": true}, {"symbol": "ACMESOLAR", "rs": 37, "wk": 2.0, "above20": true, "above50": true}, {"symbol": "CESC", "rs": 29, "wk": -4.7, "above20": false, "above50": false}, {"symbol": "TATAPOWER", "rs": 27, "wk": 0.7, "above20": false, "above50": false}, {"symbol": "NTPCGREEN", "rs": 16, "wk": -2.1, "above20": false, "above50": false}, {"symbol": "NLCINDIA", "rs": 12, "wk": -6.1, "above20": false, "above50": false}, {"symbol": "BONFIG", "rs": 0, "wk": 0.0, "above20": false, "above50": false}], "Private Banks": [{"symbol": "INDUSINDBK", "rs": 74, "wk": 1.5, "above20": true, "above50": true}, {"symbol": "FEDERALBNK", "rs": 67, "wk": 0.5, "above20": false, "above50": false}, {"symbol": "IDFCFIRSTB", "rs": 56, "wk": -0.2, "above20": false, "above50": true}, {"symbol": "RBLBANK", "rs": 56, "wk": -0.2, "above20": false, "above50": true}, {"symbol": "YESBANK", "rs": 53, "wk": 13.8, "above20": true, "above50": true}, {"symbol": "AUBANK", "rs": 48, "wk": 1.2, "above20": true, "above50": true}, {"symbol": "KARURVYSYA", "rs": 43, "wk": -2.0, "above20": false, "above50": false}, {"symbol": "J&KBANK", "rs": 36, "wk": 0.0, "above20": false, "above50": false}, {"symbol": "CUB", "rs": 27, "wk": -3.0, "above20": false, "above50": false}, {"symbol": "IDBI", "rs": 16, "wk": -2.1, "above20": false, "above50": false}, {"symbol": "BANDHANBNK", "rs": 13, "wk": -2.3, "above20": false, "above50": false}], "Real Estate": [{"symbol": "PHOENIXLTD", "rs": 90, "wk": 5.0, "above20": true, "above50": true}, {"symbol": "PRESTIGE", "rs": 77, "wk": -0.4, "above20": false, "above50": true}, {"symbol": "GODREJPROP", "rs": 67, "wk": -2.6, "above20": false, "above50": false}, {"symbol": "OBEROIRLTY", "rs": 41, "wk": -4.3, "above20": false, "above50": false}, {"symbol": "BRIGADE", "rs": 38, "wk": -1.6, "above20": false, "above50": false}, {"symbol": "ANANTRAJ", "rs": 1, "wk": -8.1, "above20": false, "above50": false}], "Ship building & Allied services": [{"symbol": "GESHIP", "rs": 55, "wk": -5.8, "above20": false, "above50": false}, {"symbol": "JSWINFRA", "rs": 41, "wk": 1.3, "above20": false, "above50": false}, {"symbol": "GRSE", "rs": 39, "wk": -2.9, "above20": false, "above50": false}, {"symbol": "SHREEJISPG", "rs": 31, "wk": -24.7, "above20": false, "above50": false}, {"symbol": "SWANDEF", "rs": 28, "wk": -3.9, "above20": false, "above50": false}, {"symbol": "MAZDOCK", "rs": 24, "wk": -1.6, "above20": false, "above50": false}, {"symbol": "COCHINSHIP", "rs": 9, "wk": -3.1, "above20": false, "above50": false}], "Software Services": [{"symbol": "LTTS", "rs": 97, "wk": -6.5, "above20": false, "above50": true}, {"symbol": "CYIENT", "rs": 96, "wk": -5.9, "above20": true, "above50": true}, {"symbol": "COFORGE", "rs": 93, "wk": 0.1, "above20": true, "above50": true}, {"symbol": "BBOX", "rs": 93, "wk": -5.6, "above20": false, "above50": true}, {"symbol": "PERSISTENT", "rs": 80, "wk": -1.5, "above20": false, "above50": true}, {"symbol": "FRACTAL", "rs": 79, "wk": 1.7, "above20": true, "above50": true}, {"symbol": "FSL", "rs": 73, "wk": -5.6, "above20": false, "above50": false}, {"symbol": "KPITTECH", "rs": 64, "wk": -4.5, "above20": false, "above50": false}, {"symbol": "MPHASIS", "rs": 61, "wk": -3.3, "above20": false, "above50": false}, {"symbol": "NAZARA", "rs": 50, "wk": 0.9, "above20": false, "above50": false}, {"symbol": "HEXT", "rs": 40, "wk": -4.8, "above20": false, "above50": false}, {"symbol": "SAGILITY", "rs": 36, "wk": -5.2, "above20": false, "above50": false}, {"symbol": "ECLERX", "rs": 31, "wk": -0.4, "above20": true, "above50": true}, {"symbol": "NETWEB", "rs": 23, "wk": -8.8, "above20": false, "above50": false}, {"symbol": "IKS", "rs": 15, "wk": 0.8, "above20": false, "above50": false}], "Textiles": [{"symbol": "ICIL", "rs": 99, "wk": 0.7, "above20": true, "above50": true}, {"symbol": "PGIL", "rs": 92, "wk": -3.5, "above20": true, "above50": true}, {"symbol": "WELSPUNLIV", "rs": 86, "wk": -0.4, "above20": false, "above50": true}, {"symbol": "KPRMILL", "rs": 76, "wk": -0.3, "above20": true, "above50": true}, {"symbol": "ARVIND", "rs": 60, "wk": 0.2, "above20": true, "above50": true}, {"symbol": "VTL", "rs": 32, "wk": -0.2, "above20": false, "above50": false}, {"symbol": "PAGEIND", "rs": 7, "wk": -2.0, "above20": false, "above50": false}], "Tyres & Rubber Products": [{"symbol": "APOLLOTYRE", "rs": 73, "wk": -2.2, "above20": false, "above50": true}, {"symbol": "MRF", "rs": 71, "wk": 3.5, "above20": true, "above50": true}, {"symbol": "CEATLTD", "rs": 66, "wk": -1.8, "above20": false, "above50": false}, {"symbol": "BALKRISIND", "rs": 64, "wk": -4.1, "above20": false, "above50": false}]};
+const GROUP_STOCKS = {"Aerospace & Defense": [{"symbol": "DATAPATTNS", "rs": 85, "wk": -2.7, "above20": true, "above50": true}, {"symbol": "ASTRAMICRO", "rs": 84, "wk": 3.8, "above20": true, "above50": true}, {"symbol": "ZENTEC", "rs": 74, "wk": -7.5, "above20": false, "above50": true}, {"symbol": "MTARTECH", "rs": 60, "wk": -2.6, "above20": true, "above50": true}, {"symbol": "APOLLO", "rs": 54, "wk": -2.0, "above20": false, "above50": false}, {"symbol": "BDL", "rs": 47, "wk": -4.7, "above20": false, "above50": false}], "Agro chemicals": [{"symbol": "BAYERCROP", "rs": 55, "wk": 2.8, "above20": true, "above50": true}, {"symbol": "PARADEEP", "rs": 30, "wk": -4.3, "above20": false, "above50": false}, {"symbol": "UPL", "rs": 21, "wk": -2.7, "above20": false, "above50": false}, {"symbol": "SUMICHEM", "rs": 8, "wk": -3.5, "above20": false, "above50": false}, {"symbol": "PIIND", "rs": 0, "wk": -2.6, "above20": false, "above50": false}], "Auto Ancilaries": [{"symbol": "LUMAXTECH", "rs": 98, "wk": 11.6, "above20": true, "above50": true}, {"symbol": "SONACOMS", "rs": 92, "wk": 5.6, "above20": true, "above50": true}, {"symbol": "DHOOTTRANS", "rs": 89, "wk": 0.1, "above20": true, "above50": true}, {"symbol": "ASAHIINDIA", "rs": 89, "wk": -1.7, "above20": false, "above50": true}, {"symbol": "SANSERA", "rs": 88, "wk": 2.6, "above20": true, "above50": true}, {"symbol": "UNOMINDA", "rs": 87, "wk": 5.9, "above20": true, "above50": true}, {"symbol": "MINDACORP", "rs": 87, "wk": 0.2, "above20": true, "above50": true}, {"symbol": "ENDURANCE", "rs": 82, "wk": 8.2, "above20": true, "above50": true}, {"symbol": "GABRIEL", "rs": 79, "wk": 7.1, "above20": true, "above50": true}, {"symbol": "BELRISE", "rs": 76, "wk": -1.6, "above20": true, "above50": true}, {"symbol": "SEDEMAC", "rs": 67, "wk": 0.5, "above20": true, "above50": true}, {"symbol": "TENNIND", "rs": 66, "wk": 12.9, "above20": true, "above50": true}, {"symbol": "SHRIPISTON", "rs": 62, "wk": 5.5, "above20": true, "above50": true}, {"symbol": "EXIDEIND", "rs": 52, "wk": 1.1, "above20": true, "above50": true}, {"symbol": "CIEINDIA", "rs": 50, "wk": -0.4, "above20": false, "above50": true}, {"symbol": "BAJAJNIV", "rs": 50, "wk": -1.8, "above20": false, "above50": true}, {"symbol": "TVSHLTD", "rs": 37, "wk": -0.0, "above20": false, "above50": false}, {"symbol": "SUNDRMFAST", "rs": 19, "wk": -1.9, "above20": false, "above50": false}, {"symbol": "ZFCVINDIA", "rs": 17, "wk": 1.6, "above20": false, "above50": false}, {"symbol": "TIINDIA", "rs": 10, "wk": -2.6, "above20": false, "above50": false}], "Auto Manufacturers": [{"symbol": "FORCEMOT", "rs": 99, "wk": 1.8, "above20": true, "above50": true}, {"symbol": "ATHERENERG", "rs": 98, "wk": -2.9, "above20": true, "above50": true}, {"symbol": "HEROMOTOCO", "rs": 52, "wk": 1.5, "above20": false, "above50": false}, {"symbol": "TMPV", "rs": 24, "wk": -2.6, "above20": false, "above50": false}, {"symbol": "ASHOKLEY", "rs": 22, "wk": -6.0, "above20": false, "above50": false}, {"symbol": "OLAELEC", "rs": 3, "wk": -8.9, "above20": false, "above50": false}], "Breweries & Distilleries": [{"symbol": "ABDL", "rs": 83, "wk": 1.1, "above20": true, "above50": true}, {"symbol": "UBL", "rs": 59, "wk": -1.4, "above20": false, "above50": false}, {"symbol": "RADICO", "rs": 49, "wk": 0.9, "above20": false, "above50": false}, {"symbol": "UNITDSPR", "rs": 43, "wk": -3.6, "above20": false, "above50": false}, {"symbol": "CARLINDIA", "rs": 0, "wk": 0.0, "above20": false, "above50": false}], "Cables - Electricals": [{"symbol": "POLYCAB", "rs": 27, "wk": 2.2, "above20": false, "above50": false}, {"symbol": "KEI", "rs": 13, "wk": 4.2, "above20": true, "above50": false}, {"symbol": "FINCABLES", "rs": 2, "wk": -4.9, "above20": false, "above50": false}, {"symbol": "RRKABEL", "rs": 1, "wk": 0.1, "above20": false, "above50": false}], "Cement": [{"symbol": "JSWCEMENT", "rs": 76, "wk": 3.0, "above20": true, "above50": true}, {"symbol": "JKCEMENT", "rs": 57, "wk": 0.2, "above20": false, "above50": false}, {"symbol": "SHREECEM", "rs": 52, "wk": -1.3, "above20": false, "above50": false}, {"symbol": "ACC", "rs": 19, "wk": -2.2, "above20": false, "above50": false}, {"symbol": "AMBUJACEM", "rs": 19, "wk": -3.0, "above20": false, "above50": false}, {"symbol": "RAMCOCEM", "rs": 11, "wk": -4.7, "above20": false, "above50": false}, {"symbol": "DALBHARAT", "rs": 10, "wk": 0.9, "above20": false, "above50": false}], "Chemicals Specialty": [{"symbol": "FINEORG", "rs": 96, "wk": 5.4, "above20": true, "above50": true}, {"symbol": "NAVINFLUOR", "rs": 95, "wk": -5.0, "above20": false, "above50": true}, {"symbol": "ACUTAAS", "rs": 94, "wk": -6.0, "above20": false, "above50": true}, {"symbol": "FLUOROCHEM", "rs": 90, "wk": -1.6, "above20": true, "above50": true}, {"symbol": "AETHER", "rs": 87, "wk": 4.7, "above20": true, "above50": true}, {"symbol": "PRIVISCL", "rs": 78, "wk": -1.1, "above20": true, "above50": true}, {"symbol": "ANURAS", "rs": 69, "wk": -6.6, "above20": false, "above50": false}, {"symbol": "DEEPAKNTR", "rs": 63, "wk": -0.4, "above20": false, "above50": true}, {"symbol": "SRF", "rs": 55, "wk": -0.3, "above20": false, "above50": false}, {"symbol": "TATACHEM", "rs": 55, "wk": -1.2, "above20": false, "above50": false}, {"symbol": "AARTIIND", "rs": 32, "wk": -2.5, "above20": false, "above50": false}, {"symbol": "HSCL", "rs": 17, "wk": 2.7, "above20": false, "above50": true}, {"symbol": "ATUL", "rs": 9, "wk": -2.3, "above20": false, "above50": false}], "Civil Construction": [{"symbol": "CEMPRO", "rs": 73, "wk": -1.8, "above20": true, "above50": true}, {"symbol": "GMRAIRPORT", "rs": 48, "wk": -0.2, "above20": false, "above50": false}, {"symbol": "KPIL", "rs": 34, "wk": -3.2, "above20": false, "above50": false}, {"symbol": "NBCC", "rs": 23, "wk": -4.1, "above20": false, "above50": false}, {"symbol": "IRB", "rs": 20, "wk": -7.5, "above20": false, "above50": false}], "Diversified Commercial Services": [{"symbol": "URBANCO", "rs": 91, "wk": -1.2, "above20": true, "above50": true}, {"symbol": "ENGINERSIN", "rs": 70, "wk": 4.3, "above20": true, "above50": true}, {"symbol": "CMPDI", "rs": 58, "wk": -4.9, "above20": false, "above50": true}, {"symbol": "ZETWERK", "rs": 0, "wk": -1.7, "above20": true, "above50": false}], "EMS": [{"symbol": "PGEL", "rs": 61, "wk": -5.0, "above20": false, "above50": false}, {"symbol": "SYRMA", "rs": 42, "wk": -2.7, "above20": false, "above50": true}, {"symbol": "AVALON", "rs": 30, "wk": -13.2, "above20": false, "above50": true}, {"symbol": "AMBER", "rs": 23, "wk": -5.0, "above20": false, "above50": false}, {"symbol": "DIXON", "rs": 21, "wk": -5.8, "above20": false, "above50": false}, {"symbol": "KAYNES", "rs": 1, "wk": -14.2, "above20": false, "above50": false}], "Electrical - Power Equipment": [{"symbol": "DIACABS", "rs": 78, "wk": -3.6, "above20": false, "above50": true}, {"symbol": "MSUMI", "rs": 71, "wk": -8.9, "above20": false, "above50": false}, {"symbol": "QPOWER", "rs": 68, "wk": -1.6, "above20": false, "above50": true}, {"symbol": "GRAPHITE", "rs": 47, "wk": -3.0, "above20": false, "above50": false}, {"symbol": "HAVELLS", "rs": 46, "wk": 0.3, "above20": false, "above50": false}, {"symbol": "HBLENGINE", "rs": 40, "wk": 3.7, "above20": true, "above50": false}, {"symbol": "GVT&D", "rs": 38, "wk": -4.4, "above20": false, "above50": false}, {"symbol": "SCHNEIDER", "rs": 25, "wk": -0.4, "above20": false, "above50": false}, {"symbol": "APARINDS", "rs": 16, "wk": -5.0, "above20": false, "above50": false}, {"symbol": "TDPOWERSYS", "rs": 10, "wk": -9.4, "above20": false, "above50": false}, {"symbol": "PREMIERENE", "rs": 5, "wk": -1.0, "above20": false, "above50": false}, {"symbol": "WAAREEENER", "rs": 4, "wk": -5.3, "above20": false, "above50": false}, {"symbol": "EMMVEE", "rs": 3, "wk": -4.7, "above20": false, "above50": false}], "Fertilizers": [{"symbol": "COROMANDEL", "rs": 66, "wk": -4.5, "above20": false, "above50": true}, {"symbol": "DEEPAKFERT", "rs": 59, "wk": 1.4, "above20": false, "above50": true}, {"symbol": "FACT", "rs": 51, "wk": -6.6, "above20": false, "above50": false}, {"symbol": "CHAMBLFERT", "rs": 6, "wk": -4.6, "above20": false, "above50": false}], "Finance & Investment": [{"symbol": "ANANDRATHI", "rs": 81, "wk": -0.5, "above20": true, "above50": true}, {"symbol": "KFINTECH", "rs": 75, "wk": 0.2, "above20": true, "above50": true}, {"symbol": "NUVAMA", "rs": 71, "wk": 1.6, "above20": true, "above50": false}, {"symbol": "ABCAPITAL", "rs": 68, "wk": 1.6, "above20": false, "above50": true}, {"symbol": "CAMS", "rs": 60, "wk": -4.7, "above20": false, "above50": false}, {"symbol": "LTF", "rs": 35, "wk": 2.2, "above20": false, "above50": false}, {"symbol": "TATAINVEST", "rs": 22, "wk": -3.6, "above20": false, "above50": false}, {"symbol": "HDBFS", "rs": 4, "wk": -5.2, "above20": false, "above50": false}], "Financial Services-Specialty": [{"symbol": "IGIL", "rs": 97, "wk": -3.5, "above20": false, "above50": true}, {"symbol": "MCX", "rs": 87, "wk": -2.2, "above20": false, "above50": true}, {"symbol": "CDSL", "rs": 65, "wk": -2.9, "above20": false, "above50": false}, {"symbol": "PAYTM", "rs": 64, "wk": 1.2, "above20": true, "above50": false}, {"symbol": "PINELABS", "rs": 29, "wk": -4.8, "above20": false, "above50": false}], "Food Products": [{"symbol": "MILKYMIST", "rs": 63, "wk": 3.3, "above20": true, "above50": true}, {"symbol": "LTFOODS", "rs": 58, "wk": 0.3, "above20": false, "above50": false}, {"symbol": "ZYDUSWELL", "rs": 11, "wk": -4.0, "above20": false, "above50": false}, {"symbol": "PATANJALI", "rs": 1, "wk": -14.4, "above20": false, "above50": false}], "General Insurance": [{"symbol": "STARHEALTH", "rs": 81, "wk": 0.6, "above20": true, "above50": true}, {"symbol": "ICICIGI", "rs": 76, "wk": 4.1, "above20": true, "above50": true}, {"symbol": "POLICYBZR", "rs": 72, "wk": 4.9, "above20": true, "above50": true}, {"symbol": "NIVABUPA", "rs": 58, "wk": 3.6, "above20": true, "above50": true}, {"symbol": "GICRE", "rs": 45, "wk": -2.8, "above20": false, "above50": false}, {"symbol": "GODIGIT", "rs": 43, "wk": 1.5, "above20": true, "above50": false}, {"symbol": "NIACL", "rs": 7, "wk": -3.9, "above20": false, "above50": false}], "Hospitals": [{"symbol": "MOLBIO", "rs": 85, "wk": -2.0, "above20": true, "above50": true}, {"symbol": "AGARWALEYE", "rs": 81, "wk": 0.1, "above20": true, "above50": true}, {"symbol": "ASTERDM", "rs": 79, "wk": -0.2, "above20": true, "above50": true}, {"symbol": "MANIPALHOS", "rs": 75, "wk": 2.4, "above20": true, "above50": true}, {"symbol": "MEDANTA", "rs": 74, "wk": 1.2, "above20": true, "above50": true}, {"symbol": "MAXHEALTH", "rs": 74, "wk": 0.6, "above20": true, "above50": true}, {"symbol": "NH", "rs": 72, "wk": 0.8, "above20": false, "above50": true}, {"symbol": "FORTIS", "rs": 72, "wk": 0.5, "above20": true, "above50": true}, {"symbol": "KIMS", "rs": 64, "wk": 3.4, "above20": true, "above50": true}, {"symbol": "RAINBOW", "rs": 44, "wk": -0.4, "above20": false, "above50": true}], "Hotels": [{"symbol": "THELEELA", "rs": 98, "wk": 2.0, "above20": true, "above50": true}, {"symbol": "ITCHOTELS", "rs": 91, "wk": 1.8, "above20": true, "above50": true}, {"symbol": "EIHOTEL", "rs": 86, "wk": 0.2, "above20": false, "above50": true}, {"symbol": "CHALET", "rs": 72, "wk": 1.7, "above20": true, "above50": true}, {"symbol": "PRISMOYO", "rs": 0, "wk": 0.0, "above20": false, "above50": false}], "Housing Finance": [{"symbol": "PNBHOUSING", "rs": 62, "wk": 1.8, "above20": false, "above50": false}, {"symbol": "LICHSGFIN", "rs": 52, "wk": 3.2, "above20": false, "above50": false}, {"symbol": "CHOLAHLDNG", "rs": 41, "wk": -2.6, "above20": false, "above50": false}, {"symbol": "BAJAJHFL", "rs": 38, "wk": 0.2, "above20": false, "above50": false}, {"symbol": "SUNDARMFIN", "rs": 31, "wk": -2.0, "above20": false, "above50": false}, {"symbol": "AADHARHFC", "rs": 30, "wk": -1.5, "above20": false, "above50": false}, {"symbol": "HUDCO", "rs": 27, "wk": 1.3, "above20": false, "above50": false}, {"symbol": "SAMMAANCAP", "rs": 18, "wk": -0.2, "above20": false, "above50": false}, {"symbol": "PIRAMALFIN", "rs": 15, "wk": -2.2, "above20": false, "above50": false}], "Industrial Products & Manufacturing": [{"symbol": "CRAFTSMAN", "rs": 95, "wk": 5.4, "above20": true, "above50": true}, {"symbol": "INOXINDIA", "rs": 93, "wk": -2.5, "above20": true, "above50": true}, {"symbol": "CPPLUS", "rs": 88, "wk": 3.3, "above20": true, "above50": true}, {"symbol": "INDOMIM", "rs": 88, "wk": -5.3, "above20": true, "above50": true}, {"symbol": "BEML", "rs": 86, "wk": -1.9, "above20": false, "above50": true}, {"symbol": "JYOTICNC", "rs": 84, "wk": 3.4, "above20": true, "above50": true}, {"symbol": "ACE", "rs": 75, "wk": 2.4, "above20": true, "above50": true}, {"symbol": "LMW", "rs": 69, "wk": -1.2, "above20": false, "above50": true}, {"symbol": "TIMKEN", "rs": 57, "wk": 1.7, "above20": true, "above50": true}, {"symbol": "AEQUS", "rs": 31, "wk": -1.6, "above20": true, "above50": true}, {"symbol": "ESCORTS", "rs": 30, "wk": 0.8, "above20": false, "above50": false}, {"symbol": "SKFINDUS", "rs": 28, "wk": -5.2, "above20": false, "above50": true}, {"symbol": "ELGIEQUIP", "rs": 26, "wk": -2.1, "above20": false, "above50": false}, {"symbol": "GRINDWELL", "rs": 25, "wk": -1.1, "above20": false, "above50": false}, {"symbol": "CARBORUNIV", "rs": 15, "wk": 1.5, "above20": false, "above50": false}, {"symbol": "THERMAX", "rs": 6, "wk": -3.5, "above20": false, "above50": false}, {"symbol": "KIRLOSENG", "rs": 4, "wk": -4.3, "above20": false, "above50": false}], "Investment Banking & Broking": [{"symbol": "ANGELONE", "rs": 97, "wk": 2.6, "above20": false, "above50": true}, {"symbol": "MOTILALOFS", "rs": 95, "wk": 3.5, "above20": true, "above50": true}, {"symbol": "JSWHL", "rs": 80, "wk": -6.5, "above20": true, "above50": true}, {"symbol": "CHOICEIN", "rs": 47, "wk": -1.0, "above20": false, "above50": false}], "Iron & Steel": [{"symbol": "RKFORGE", "rs": 93, "wk": 3.0, "above20": true, "above50": true}, {"symbol": "PTCIL", "rs": 85, "wk": -2.8, "above20": true, "above50": true}, {"symbol": "SHYAMMETL", "rs": 82, "wk": -1.3, "above20": false, "above50": false}, {"symbol": "JINDALSTEL", "rs": 47, "wk": -0.1, "above20": false, "above50": false}, {"symbol": "KIOCL", "rs": 44, "wk": 4.0, "above20": true, "above50": false}, {"symbol": "JSL", "rs": 39, "wk": -1.1, "above20": false, "above50": false}, {"symbol": "AZAD", "rs": 38, "wk": -10.2, "above20": false, "above50": false}, {"symbol": "BHARATFORG", "rs": 37, "wk": -3.4, "above20": false, "above50": true}, {"symbol": "SARDAEN", "rs": 28, "wk": -1.6, "above20": false, "above50": false}, {"symbol": "GPIL", "rs": 26, "wk": -4.6, "above20": false, "above50": false}, {"symbol": "HAPPYFORGE", "rs": 23, "wk": -4.6, "above20": false, "above50": false}, {"symbol": "WELCORP", "rs": 20, "wk": 1.2, "above20": true, "above50": true}, {"symbol": "JINDALSAW", "rs": 13, "wk": -1.4, "above20": false, "above50": false}, {"symbol": "AIAENG", "rs": 12, "wk": -0.6, "above20": false, "above50": false}, {"symbol": "LLOYDSME", "rs": 12, "wk": -6.3, "above20": false, "above50": false}, {"symbol": "SAIL", "rs": 11, "wk": -5.0, "above20": false, "above50": false}, {"symbol": "RATNAMANI", "rs": 7, "wk": -0.1, "above20": false, "above50": false}, {"symbol": "APLAPOLLO", "rs": 3, "wk": -3.0, "above20": false, "above50": false}], "Jewellery": [{"symbol": "KALYANKJIL", "rs": 89, "wk": -3.0, "above20": false, "above50": true}, {"symbol": "SKYGOLD", "rs": 75, "wk": -1.1, "above20": false, "above50": false}, {"symbol": "LALITHAA", "rs": 8, "wk": -3.2, "above20": false, "above50": false}, {"symbol": "ANJALILAB", "rs": 0, "wk": 0.0, "above20": false, "above50": false}], "Logistics": [{"symbol": "AEGISLOG", "rs": 92, "wk": 5.5, "above20": true, "above50": true}, {"symbol": "SHADOWFAX", "rs": 88, "wk": 3.2, "above20": true, "above50": true}, {"symbol": "DELHIVERY", "rs": 78, "wk": 0.7, "above20": false, "above50": true}, {"symbol": "CONCOR", "rs": 24, "wk": -2.2, "above20": false, "above50": false}], "Medical-Diversified": [{"symbol": "PPLPHARMA", "rs": 94, "wk": -0.2, "above20": true, "above50": true}, {"symbol": "JUBLPHARMA", "rs": 71, "wk": -2.6, "above20": true, "above50": true}, {"symbol": "DRREDDY", "rs": 70, "wk": -2.2, "above20": false, "above50": false}, {"symbol": "NEULANDLAB", "rs": 70, "wk": -3.4, "above20": true, "above50": true}, {"symbol": "ABBOTINDIA", "rs": 62, "wk": 1.7, "above20": true, "above50": true}, {"symbol": "ALKEM", "rs": 62, "wk": -0.3, "above20": true, "above50": true}, {"symbol": "GLAXO", "rs": 56, "wk": 6.0, "above20": true, "above50": true}, {"symbol": "ASTRAZEN", "rs": 51, "wk": 0.6, "above20": true, "above50": true}, {"symbol": "GRANULES", "rs": 45, "wk": -5.8, "above20": false, "above50": false}, {"symbol": "SHILPAMED", "rs": 33, "wk": -2.4, "above20": false, "above50": true}, {"symbol": "PFIZER", "rs": 29, "wk": -1.8, "above20": false, "above50": false}], "Mining/Minerals": [{"symbol": "VEDL", "rs": 29, "wk": 2.8, "above20": false, "above50": false}, {"symbol": "NMDC", "rs": 15, "wk": -2.5, "above20": false, "above50": false}, {"symbol": "GMDCLTD", "rs": 14, "wk": 0.1, "above20": false, "above50": false}, {"symbol": "HINDCOPPER", "rs": 6, "wk": -1.6, "above20": false, "above50": false}, {"symbol": "MAHACOAL", "rs": 0, "wk": 0.0, "above20": false, "above50": false}], "NBFC": [{"symbol": "POONAWALLA", "rs": 83, "wk": -3.4, "above20": true, "above50": true}, {"symbol": "IREDA", "rs": 53, "wk": -2.2, "above20": false, "above50": false}, {"symbol": "PFC", "rs": 43, "wk": 1.2, "above20": false, "above50": false}, {"symbol": "CGCL", "rs": 37, "wk": 3.1, "above20": true, "above50": false}, {"symbol": "RECLTD", "rs": 34, "wk": -1.7, "above20": false, "above50": false}, {"symbol": "MUTHOOTFIN", "rs": 26, "wk": -0.2, "above20": false, "above50": false}, {"symbol": "SBICARD", "rs": 26, "wk": -2.8, "above20": false, "above50": false}, {"symbol": "AIIL", "rs": 22, "wk": -5.8, "above20": false, "above50": false}, {"symbol": "M&MFIN", "rs": 9, "wk": 2.2, "above20": false, "above50": false}, {"symbol": "IIFL", "rs": 6, "wk": -1.1, "above20": false, "above50": false}, {"symbol": "MANAPPURAM", "rs": 5, "wk": -7.6, "above20": false, "above50": false}, {"symbol": "CREDITACC", "rs": 2, "wk": -0.3, "above20": false, "above50": false}, {"symbol": "IFCI", "rs": 2, "wk": -6.7, "above20": false, "above50": false}], "Oil & Gas-Refining & Marketing": [{"symbol": "PETRONET", "rs": 86, "wk": -0.7, "above20": false, "above50": true}, {"symbol": "HINDPETRO", "rs": 81, "wk": 1.2, "above20": true, "above50": true}, {"symbol": "MRPL", "rs": 21, "wk": -4.5, "above20": false, "above50": false}, {"symbol": "CHENNPETRO", "rs": 14, "wk": -2.8, "above20": false, "above50": false}], "PSU Banks": [{"symbol": "BANKINDIA", "rs": 89, "wk": -2.8, "above20": false, "above50": true}, {"symbol": "MAHABANK", "rs": 69, "wk": -3.8, "above20": false, "above50": false}, {"symbol": "CENTRALBK", "rs": 64, "wk": -0.3, "above20": false, "above50": false}, {"symbol": "CANBK", "rs": 56, "wk": -2.8, "above20": false, "above50": false}, {"symbol": "UCOBANK", "rs": 36, "wk": -3.4, "above20": false, "above50": false}, {"symbol": "PSB", "rs": 25, "wk": -2.4, "above20": false, "above50": false}, {"symbol": "IOB", "rs": 21, "wk": -1.8, "above20": false, "above50": false}], "Personal Care": [{"symbol": "HONASA", "rs": 91, "wk": 1.0, "above20": true, "above50": true}, {"symbol": "EMAMILTD", "rs": 77, "wk": 7.0, "above20": true, "above50": true}, {"symbol": "GILLETTE", "rs": 65, "wk": -2.7, "above20": false, "above50": false}, {"symbol": "PGHH", "rs": 51, "wk": 2.0, "above20": false, "above50": false}, {"symbol": "DABUR", "rs": 51, "wk": -2.3, "above20": false, "above50": false}, {"symbol": "GODREJCP", "rs": 48, "wk": -4.0, "above20": false, "above50": false}, {"symbol": "COLPAL", "rs": 24, "wk": -1.2, "above20": false, "above50": false}, {"symbol": "AWL", "rs": 19, "wk": -0.3, "above20": false, "above50": false}, {"symbol": "CUPID", "rs": 4, "wk": -51.5, "above20": false, "above50": false}], "Pharmaceuticals": [{"symbol": "GLENMARK", "rs": 98, "wk": 1.0, "above20": true, "above50": true}, {"symbol": "SAILIFE", "rs": 97, "wk": -1.4, "above20": true, "above50": true}, {"symbol": "SUDEEPPHRM", "rs": 96, "wk": 4.0, "above20": true, "above50": true}, {"symbol": "APLLTD", "rs": 96, "wk": -4.7, "above20": true, "above50": true}, {"symbol": "RUBICON", "rs": 95, "wk": -0.9, "above20": true, "above50": true}, {"symbol": "COHANCE", "rs": 94, "wk": -0.4, "above20": true, "above50": true}, {"symbol": "CORONA", "rs": 92, "wk": 1.4, "above20": true, "above50": true}, {"symbol": "ANTHEM", "rs": 91, "wk": -0.7, "above20": true, "above50": true}, {"symbol": "ALIVUS", "rs": 82, "wk": 3.7, "above20": true, "above50": true}, {"symbol": "GLAND", "rs": 82, "wk": 0.6, "above20": true, "above50": true}, {"symbol": "EMCURE", "rs": 78, "wk": -3.7, "above20": false, "above50": true}, {"symbol": "AUROPHARMA", "rs": 77, "wk": -0.8, "above20": true, "above50": true}, {"symbol": "AKUMS", "rs": 77, "wk": -5.9, "above20": false, "above50": true}, {"symbol": "WOCKPHARMA", "rs": 63, "wk": -1.5, "above20": false, "above50": true}, {"symbol": "LUPIN", "rs": 63, "wk": -1.8, "above20": false, "above50": true}, {"symbol": "IPCALAB", "rs": 41, "wk": 0.6, "above20": false, "above50": false}, {"symbol": "AJANTPHARM", "rs": 41, "wk": -0.2, "above20": true, "above50": false}, {"symbol": "ONESOURCE", "rs": 25, "wk": 2.6, "above20": false, "above50": false}, {"symbol": "CAPLIPOINT", "rs": 2, "wk": 1.0, "above20": false, "above50": false}, {"symbol": "ENCUBE", "rs": 0, "wk": 0.0, "above20": false, "above50": false}], "Power Generation & Distribution": [{"symbol": "TORNTPOWER", "rs": 59, "wk": 10.0, "above20": true, "above50": true}, {"symbol": "JSWENERGY", "rs": 50, "wk": 0.6, "above20": false, "above50": false}, {"symbol": "CLEANMAX", "rs": 39, "wk": 0.0, "above20": true, "above50": true}, {"symbol": "JNPR", "rs": 39, "wk": -0.6, "above20": true, "above50": true}, {"symbol": "ACMESOLAR", "rs": 37, "wk": 2.0, "above20": true, "above50": true}, {"symbol": "CESC", "rs": 29, "wk": -4.7, "above20": false, "above50": false}, {"symbol": "TATAPOWER", "rs": 27, "wk": 0.7, "above20": false, "above50": false}, {"symbol": "NTPCGREEN", "rs": 16, "wk": -2.1, "above20": false, "above50": false}, {"symbol": "NLCINDIA", "rs": 12, "wk": -6.1, "above20": false, "above50": false}, {"symbol": "BONFIG", "rs": 0, "wk": 2.2, "above20": false, "above50": false}], "Private Banks": [{"symbol": "INDUSINDBK", "rs": 74, "wk": 1.5, "above20": true, "above50": true}, {"symbol": "FEDERALBNK", "rs": 67, "wk": 0.5, "above20": false, "above50": false}, {"symbol": "IDFCFIRSTB", "rs": 56, "wk": -0.2, "above20": false, "above50": true}, {"symbol": "RBLBANK", "rs": 56, "wk": -0.2, "above20": false, "above50": true}, {"symbol": "YESBANK", "rs": 53, "wk": 13.8, "above20": true, "above50": true}, {"symbol": "AUBANK", "rs": 49, "wk": 1.2, "above20": true, "above50": true}, {"symbol": "KARURVYSYA", "rs": 43, "wk": -2.0, "above20": false, "above50": false}, {"symbol": "J&KBANK", "rs": 36, "wk": 0.0, "above20": false, "above50": false}, {"symbol": "CUB", "rs": 27, "wk": -3.0, "above20": false, "above50": false}, {"symbol": "IDBI", "rs": 16, "wk": -2.1, "above20": false, "above50": false}, {"symbol": "BANDHANBNK", "rs": 13, "wk": -2.3, "above20": false, "above50": false}], "Real Estate": [{"symbol": "PHOENIXLTD", "rs": 90, "wk": 5.0, "above20": true, "above50": true}, {"symbol": "PRESTIGE", "rs": 77, "wk": -0.4, "above20": false, "above50": true}, {"symbol": "GODREJPROP", "rs": 68, "wk": -2.6, "above20": false, "above50": false}, {"symbol": "OBEROIRLTY", "rs": 42, "wk": -4.3, "above20": false, "above50": false}, {"symbol": "BRIGADE", "rs": 38, "wk": -1.6, "above20": false, "above50": false}, {"symbol": "ANANTRAJ", "rs": 1, "wk": -8.1, "above20": false, "above50": false}], "Ship building & Allied services": [{"symbol": "GESHIP", "rs": 55, "wk": -5.8, "above20": false, "above50": false}, {"symbol": "JSWINFRA", "rs": 41, "wk": 1.3, "above20": false, "above50": false}, {"symbol": "GRSE", "rs": 39, "wk": -2.9, "above20": false, "above50": false}, {"symbol": "SHREEJISPG", "rs": 31, "wk": -24.7, "above20": false, "above50": false}, {"symbol": "SWANDEF", "rs": 28, "wk": -3.9, "above20": false, "above50": false}, {"symbol": "MAZDOCK", "rs": 24, "wk": -1.6, "above20": false, "above50": false}, {"symbol": "COCHINSHIP", "rs": 9, "wk": -3.1, "above20": false, "above50": false}], "Software Services": [{"symbol": "LTTS", "rs": 97, "wk": -6.5, "above20": false, "above50": true}, {"symbol": "CYIENT", "rs": 96, "wk": -5.9, "above20": true, "above50": true}, {"symbol": "COFORGE", "rs": 93, "wk": 0.1, "above20": true, "above50": true}, {"symbol": "BBOX", "rs": 93, "wk": -5.6, "above20": false, "above50": true}, {"symbol": "PERSISTENT", "rs": 80, "wk": -1.5, "above20": false, "above50": true}, {"symbol": "FRACTAL", "rs": 79, "wk": 1.7, "above20": true, "above50": true}, {"symbol": "FSL", "rs": 73, "wk": -5.6, "above20": false, "above50": false}, {"symbol": "KPITTECH", "rs": 65, "wk": -4.5, "above20": false, "above50": false}, {"symbol": "MPHASIS", "rs": 61, "wk": -3.3, "above20": false, "above50": false}, {"symbol": "NAZARA", "rs": 50, "wk": 0.9, "above20": false, "above50": false}, {"symbol": "HEXT", "rs": 40, "wk": -4.8, "above20": false, "above50": false}, {"symbol": "SAGILITY", "rs": 36, "wk": -5.2, "above20": false, "above50": false}, {"symbol": "ECLERX", "rs": 31, "wk": -0.4, "above20": true, "above50": true}, {"symbol": "NETWEB", "rs": 23, "wk": -8.8, "above20": false, "above50": false}, {"symbol": "IKS", "rs": 15, "wk": 0.8, "above20": false, "above50": false}], "Textiles": [{"symbol": "ICIL", "rs": 99, "wk": 0.7, "above20": true, "above50": true}, {"symbol": "PGIL", "rs": 92, "wk": -3.5, "above20": true, "above50": true}, {"symbol": "WELSPUNLIV", "rs": 86, "wk": -0.4, "above20": false, "above50": true}, {"symbol": "KPRMILL", "rs": 76, "wk": -0.3, "above20": true, "above50": true}, {"symbol": "ARVIND", "rs": 61, "wk": 0.2, "above20": true, "above50": true}, {"symbol": "VTL", "rs": 32, "wk": -0.2, "above20": false, "above50": false}, {"symbol": "PAGEIND", "rs": 7, "wk": -2.0, "above20": false, "above50": false}], "Tyres & Rubber Products": [{"symbol": "APOLLOTYRE", "rs": 73, "wk": -2.2, "above20": false, "above50": true}, {"symbol": "MRF", "rs": 71, "wk": 3.5, "above20": true, "above50": true}, {"symbol": "CEATLTD", "rs": 66, "wk": -1.8, "above20": false, "above50": false}, {"symbol": "BALKRISIND", "rs": 64, "wk": -4.1, "above20": false, "above50": false}]};
 
 function toggleDrawer(rowId, themeName, defaultFilter) {
   const row = document.getElementById(rowId);
