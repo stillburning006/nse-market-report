@@ -68,7 +68,7 @@ def load_database(path: str) -> pd.DataFrame:
 # 2. FETCH OHLCV DATA
 # ==============================================================================
 def fetch_ohlcv(tickers: list, period: str = "15mo"):
-    print(f"Downloading daily Close & Volume for {len(tickers)} tickers...")
+    print(f"Downloading daily Close, High & Volume for {len(tickers)} tickers...")
     data = yf.download(
         tickers,
         period=period,
@@ -79,17 +79,21 @@ def fetch_ohlcv(tickers: list, period: str = "15mo"):
     )
     if isinstance(data.columns, pd.MultiIndex):
         closes = data["Close"]
+        highs = data["High"]
         volumes = data["Volume"]
     else:
         closes = data[["Close"]]
         closes.columns = tickers
+        highs = data[["High"]]
+        highs.columns = tickers
         volumes = data[["Volume"]]
         volumes.columns = tickers
 
     # Drop completely empty columns and forward-fill minor holiday gaps
     closes = closes.dropna(axis=1, how="all").ffill(limit=2)
+    highs = highs.reindex(columns=closes.columns).ffill(limit=2)
     volumes = volumes.reindex(columns=closes.columns).fillna(0)
-    return closes, volumes
+    return closes, highs, volumes
 
 
 # ==============================================================================
@@ -183,9 +187,10 @@ def compute_breadth(closes: pd.DataFrame):
     }
 
 
-def compute_groups_and_themes(df: pd.DataFrame, closes: pd.DataFrame, volumes: pd.DataFrame):
+def compute_groups_and_themes(df: pd.DataFrame, closes: pd.DataFrame, highs: pd.DataFrame, volumes: pd.DataFrame):
     dma20 = closes.rolling(20).mean()
     dma50 = closes.rolling(50).mean()
+    dma200 = closes.rolling(200).mean()
 
     wk_ret = (closes.iloc[-1] / closes.iloc[-6] - 1) * 100
     prior_wk_ret = (closes.iloc[-6] / closes.iloc[-11] - 1) * 100
@@ -193,6 +198,35 @@ def compute_groups_and_themes(df: pd.DataFrame, closes: pd.DataFrame, volumes: p
     above20_5d_ago = closes.iloc[-6] > dma20.iloc[-6]
     above50_now = closes.iloc[-1] > dma50.iloc[-1]
     above50_5d_ago = closes.iloc[-6] > dma50.iloc[-6]
+    above200_now = closes.iloc[-1] > dma200.iloc[-1]
+
+    # ------------------------------------------------------------------
+    # COMBINED WINNER FILTER (exact Chartink 3-branch OR logic)
+    # ------------------------------------------------------------------
+    mcap_map = df.set_index("YF_Ticker")["Market Cap(Cr.)"].reindex(closes.columns)
+    close_now = closes.iloc[-1]
+    vol_sma20 = volumes.rolling(20).mean().iloc[-1]
+    turnover_ok = (close_now * vol_sma20) > 100_000_000
+
+    # Branch 1: Close / 22d ago Close > 1.2
+    ratio_22d = (close_now / closes.iloc[-23]) if len(closes) >= 23 else pd.Series(0.0, index=closes.columns)
+    cw_b1 = (ratio_22d > 1.2) & (mcap_map > 1000) & (mcap_map < 20000) & turnover_ok & above200_now
+
+    # Branch 2: Close / 66d ago Close >= 1.3 & Close >= 1
+    ratio_66d = (close_now / closes.iloc[-67]) if len(closes) >= 67 else pd.Series(0.0, index=closes.columns)
+    cw_b2 = (ratio_66d >= 1.3) & (close_now >= 1) & (mcap_map > 1000) & (mcap_map < 20000) & turnover_ok & above200_now
+
+    # Branch 3: Close > 1d ago Max(252, High) * 0.75 & Close > 50-DMA & 200-DMA
+    prev_high_252 = (
+        highs.iloc[:-1].rolling(252, min_periods=100).max().iloc[-1]
+        if len(highs) > 1 else highs.iloc[-1]
+    )
+    cw_b3 = (
+        (mcap_map >= 1000) & (mcap_map < 20000)
+        & (close_now > prev_high_252 * 0.75)
+        & above50_now & above200_now & turnover_ok
+    )
+    cw_pass = (cw_b1 | cw_b2 | cw_b3).fillna(False)
 
     # Simple 63-day (3M) RS percentile (1-99): Now, 5D ago, 10D ago
     ret_63d = (closes.iloc[-1] / closes.iloc[-64] - 1) * 100 if len(closes) >= 64 else wk_ret
@@ -230,6 +264,10 @@ def compute_groups_and_themes(df: pd.DataFrame, closes: pd.DataFrame, volumes: p
         g_rs_10d = float(rs_10d[tickers].median())
         g_vol_ratio = float(vol_ratio_series[tickers].median())
 
+        # Combined Winner group participation
+        g_cw_count = int(cw_pass[tickers].sum())
+        g_cw_pct = round(g_cw_count / len(tickers) * 100)
+
         # Days of strength: group median daily return > universe median + 0.25%
         g_daily_med = daily_ret[tickers].median(axis=1)
         strong_days = g_daily_med > (univ_med_daily + 0.0025)
@@ -253,6 +291,7 @@ def compute_groups_and_themes(df: pd.DataFrame, closes: pd.DataFrame, volumes: p
                 "wk": wk_val,
                 "above20": bool(above20_now[t]) if pd.notna(above20_now[t]) else False,
                 "above50": bool(above50_now[t]) if pd.notna(above50_now[t]) else False,
+                "cw": bool(cw_pass[t]),
             })
         stocks_list.sort(key=lambda x: (-x["rs"], -x["wk"]))
         group_stocks_map[ind] = stocks_list
@@ -273,6 +312,8 @@ def compute_groups_and_themes(df: pd.DataFrame, closes: pd.DataFrame, volumes: p
             "Rot_Score": rot_score,
             "DOS_Last20": dos_last20,
             "DOS_Prev20": dos_prev20,
+            "CW_Count": g_cw_count,
+            "CW_Pct": g_cw_pct,
             "Stocks": len(tickers),
             "Tickers": tickers,
         })
@@ -281,6 +322,13 @@ def compute_groups_and_themes(df: pd.DataFrame, closes: pd.DataFrame, volumes: p
     gdf["Rank_Now"] = gdf["Median_RS"].rank(ascending=False, method="min").astype(int)
     gdf["Rank_Prev"] = (gdf["Median_RS"] - gdf["RS_Chg"]).rank(ascending=False, method="min").astype(int)
     gdf = gdf.sort_values("Week", ascending=False).reset_index(drop=True)
+
+    # Combined Winner groups ranked by participation count, then % participation, then Median RS
+    cw_df = (
+        gdf[gdf["CW_Count"] > 0]
+        .sort_values(["CW_Count", "CW_Pct", "Median_RS"], ascending=[False, False, False])
+        .reset_index(drop=True)
+    )
 
     # Rotation Radar: All groups partitioned cleanly into Rotating IN (>= 0) vs Rotating OUT (< 0)
     rot_in = gdf[gdf["Rot_Score"] >= 0].sort_values(["Rot_Score", "RS_Chg"], ascending=[False, False])
@@ -302,7 +350,7 @@ def compute_groups_and_themes(df: pd.DataFrame, closes: pd.DataFrame, volumes: p
         sub = sub.sort_values("Week", ascending=False).head(5)
         top_movers.append((row["Theme"], sub))
 
-    return gdf, strong_themes, top_movers, group_stocks_map, rot_in, rot_out
+    return gdf, strong_themes, top_movers, group_stocks_map, rot_in, rot_out, cw_df
 
 
 # ==============================================================================
@@ -314,7 +362,7 @@ def fmt_pct(v):
     return f'<span class="{cls}">{sign}{v:.1f}%</span>'
 
 
-def render_html(idx_df, breadth, gdf, strong_themes, top_movers, group_stocks_map, rot_in, rot_out, as_of_date):
+def render_html(idx_df, breadth, gdf, strong_themes, top_movers, group_stocks_map, rot_in, rot_out, cw_df, as_of_date):
     ms_row = idx_df.iloc[0]
     best_grp = gdf[gdf["Stocks"] >= MIN_GROUP_STOCKS_LEADER].iloc[0]
 
@@ -365,6 +413,32 @@ def render_html(idx_df, breadth, gdf, strong_themes, top_movers, group_stocks_ma
         f'onclick="toggleRotationMore(this)">{more_label}</button></div>'
         if extra_count > 0 else ""
     )
+
+    # Combined Winner rows (clickable, opens pre-filtered to 'cw')
+    cw_rows = ""
+    if len(cw_df) == 0:
+        cw_rows = '<tr><td colspan="7" class="muted">No stocks currently pass the Combined Winner filter.</td></tr>'
+    else:
+        for i, r in cw_df.iterrows():
+            row_id = f"cw-drawer-{i}"
+            theme_attr = html_mod.escape(r["Theme"], quote=True)
+            cw_rows += f"""
+            <tr class="clickable-row" data-theme="{theme_attr}" onclick="toggleDrawer('{row_id}', this.dataset.theme, 'cw')">
+                <td class="muted">{i+1}</td>
+                <td><span class="chevron" id="chev-{row_id}">&#9656;</span> <b>{html_mod.escape(r['Theme'])}</b></td>
+                <td><b class="pos">{r['CW_Count']}</b> <span class="muted">/ {r['Stocks']}</span></td>
+                <td>
+                    <div class="mini-bar-wrap">
+                        <div class="mini-bar" style="width:{r['CW_Pct']}%;"></div>
+                    </div>
+                </td>
+                <td class="right">{r['CW_Pct']}%</td>
+                <td>{fmt_pct(r['Week'])}</td>
+                <td class="right">{r['Median_RS']}</td>
+            </tr>
+            <tr id="{row_id}" class="drawer-row no-print" style="display:none;">
+                <td colspan="7" class="drawer-cell"></td>
+            </tr>"""
 
     # Strong themes rows (clickable)
     st_rows = ""
@@ -589,6 +663,15 @@ def render_html(idx_df, breadth, gdf, strong_themes, top_movers, group_stocks_ma
   </div>
 
   <div class="card">
+    <h2>Combined Winner</h2>
+    <div class="muted small">Groups ranked by stock participation passing the Combined Winner scan (MCap 1K&ndash;20K Cr, 20D Turnover &gt; 10 Cr, &gt;200-DMA, and 1M &gt;20% OR 3M &ge;30% OR within 25% of 52W High &gt;50-DMA) &middot; Click any group to view passing stocks</div>
+    <table>
+      <thead><tr><th>#</th><th>Theme</th><th>Passing</th><th>Participation</th><th class="right">%</th><th>Week</th><th class="right">Med RS</th></tr></thead>
+      <tbody>{cw_rows}</tbody>
+    </table>
+  </div>
+
+  <div class="card">
     <h2>Strong themes</h2>
     <div class="muted small">Groups showing strength on more days in the last 20 sessions than in the 20 before &middot; Click any group to view stocks</div>
     <table>
@@ -687,6 +770,7 @@ function renderDrawer(rowId, filterMode) {{
   const stocks = GROUP_STOCKS[themeName] || [];
 
   const filtered = stocks.filter(s => {{
+    if (filterMode === 'cw') return s.cw;
     if (filterMode === 'above20') return s.above20;
     if (filterMode === 'above50') return s.above50;
     if (filterMode === 'rs80') return s.rs >= 80;
@@ -694,6 +778,7 @@ function renderDrawer(rowId, filterMode) {{
   }});
 
   const labelMap = {{
+    cw: 'Combined Winner',
     above20: 'above 20-DMA',
     above50: 'above 50-DMA',
     rs80: 'with RS >= 80',
@@ -704,12 +789,13 @@ function renderDrawer(rowId, filterMode) {{
     ? filtered.map(s => {{
         const wkCls = s.wk >= 0 ? 'pos' : 'neg';
         const wkStr = (s.wk >= 0 ? '+' : '') + s.wk.toFixed(1) + '%';
-        const passCls = (s.above20 && s.rs >= 70) ? 'pass' : '';
+        const passCls = (s.cw || (s.above20 && s.rs >= 70)) ? 'pass' : '';
         return `
           <div class="stock-pill ${{passCls}}">
             <span class="pill-sym">${{s.symbol}}</span>
             <span class="pill-rs">RS ${{s.rs}}</span>
             <span class="${{wkCls}}">${{wkStr}}</span>
+            <span class="pill-tag ${{s.cw ? '' : 'off'}}">CW</span>
             <span class="pill-tag ${{s.above20 ? '' : 'off'}}">20D</span>
             <span class="pill-tag ${{s.above50 ? '' : 'off'}}">50D</span>
           </div>
@@ -728,6 +814,7 @@ function renderDrawer(rowId, filterMode) {{
         <strong>${{filtered.length}}</strong> of ${{stocks.length}} stocks in <b>${{themeName}}</b> (${{labelMap[filterMode]}})
       </div>
       <div class="drawer-controls">
+        <button class="filter-btn ${{filterMode === 'cw' ? 'active' : ''}}" onclick="event.stopPropagation(); renderDrawer('${{rowId}}', 'cw')">Combined Winner</button>
         <button class="filter-btn ${{filterMode === 'above20' ? 'active' : ''}}" onclick="event.stopPropagation(); renderDrawer('${{rowId}}', 'above20')">Above 20-DMA</button>
         <button class="filter-btn ${{filterMode === 'above50' ? 'active' : ''}}" onclick="event.stopPropagation(); renderDrawer('${{rowId}}', 'above50')">Above 50-DMA</button>
         <button class="filter-btn ${{filterMode === 'rs80' ? 'active' : ''}}" onclick="event.stopPropagation(); renderDrawer('${{rowId}}', 'rs80')">RS &ge; 80</button>
@@ -792,16 +879,16 @@ function copyTV(btn, rowId) {{
 
 def main():
     df = load_database(EXCEL_PATH)
-    stock_closes, stock_volumes = fetch_ohlcv(df["YF_Ticker"].tolist())
-    idx_closes, _ = fetch_ohlcv(list(INDICES.values()))
+    stock_closes, stock_highs, stock_volumes = fetch_ohlcv(df["YF_Ticker"].tolist())
+    idx_closes, _, _ = fetch_ohlcv(list(INDICES.values()))
 
     as_of_date = stock_closes.index[-1].strftime("%d %b %Y").upper()
     idx_df = compute_index_metrics(idx_closes, stock_closes)
     breadth = compute_breadth(stock_closes)
-    gdf, strong_themes, top_movers, group_stocks_map, rot_in, rot_out = compute_groups_and_themes(
-        df, stock_closes, stock_volumes
+    gdf, strong_themes, top_movers, group_stocks_map, rot_in, rot_out, cw_df = compute_groups_and_themes(
+        df, stock_closes, stock_highs, stock_volumes
     )
-    render_html(idx_df, breadth, gdf, strong_themes, top_movers, group_stocks_map, rot_in, rot_out, as_of_date)
+    render_html(idx_df, breadth, gdf, strong_themes, top_movers, group_stocks_map, rot_in, rot_out, cw_df, as_of_date)
 
 
 if __name__ == "__main__":
