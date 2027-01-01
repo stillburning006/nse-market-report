@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """
 Weekly Indian Equities Market Report Generator
-Scans all NSE stocks in NSE_CHARTSMAZE.xlsx using live daily OHLCV data via yfinance.
+Scans all NSE stocks (Market Cap >= 1,000 Cr) in NSE_CHARTSMAZE.xlsx
+using live daily OHLCV data via yfinance.
 
 Outputs:
 - index.html (dark-themed interactive/printable report)
@@ -28,8 +29,9 @@ SHEET_NAME = "NSE Data_Chartsmaze"
 OUTPUT_HTML = "index.html"
 OUTPUT_PDF = "MARKET_REPORT.pdf"
 
-# Universe filter: False = ALL NSE stocks in NSE_CHARTSMAZE.xlsx
+# Universe filter: All NSE stocks with Market Cap >= 1,000 Cr
 USE_MIDSMALL_SLICE = False
+MIN_MARKET_CAP_CR = 1000
 TOP_LARGE_EXCLUDE = 100
 UNIVERSE_SIZE = 400
 
@@ -53,13 +55,18 @@ def load_database(path: str) -> pd.DataFrame:
     df = pd.read_excel(path, sheet_name=SHEET_NAME, header=1)
     df.columns = [c.replace("â‚¹", "₹").strip() if isinstance(c, str) else c for c in df.columns]
     df["Market Cap(Cr.)"] = pd.to_numeric(df["Market Cap(Cr.)"], errors="coerce")
-    df = df.dropna(subset=["Stock Name", "Basic Industry"]).copy()
+    df = df.dropna(subset=["Stock Name", "Basic Industry", "Market Cap(Cr.)"]).copy()
     df["Stock Name"] = df["Stock Name"].astype(str).str.strip()
     df = df.drop_duplicates(subset=["Stock Name"]).copy()
+
+    # Exclude microcaps below ₹1,000 Cr
+    if MIN_MARKET_CAP_CR:
+        df = df[df["Market Cap(Cr.)"] >= MIN_MARKET_CAP_CR].copy()
+
     df["YF_Ticker"] = df["Stock Name"] + ".NS"
 
     if USE_MIDSMALL_SLICE:
-        df_sorted = df.dropna(subset=["Market Cap(Cr.)"]).sort_values("Market Cap(Cr.)", ascending=False)
+        df_sorted = df.sort_values("Market Cap(Cr.)", ascending=False)
         df = df_sorted.iloc[TOP_LARGE_EXCLUDE : TOP_LARGE_EXCLUDE + UNIVERSE_SIZE].copy()
     return df.reset_index(drop=True)
 
@@ -672,13 +679,13 @@ def render_html(idx_df, breadth, gdf, strong_themes, top_movers, group_stocks_ma
 <body>
 <div class="container">
   <div class="top-bar">
-    <div class="kicker">WEEKLY MARKET REPORT &middot; AS OF {as_of_date} &middot; ALL NSE STOCKS ({breadth['total_stocks']:,})</div>
+    <div class="kicker">WEEKLY MARKET REPORT &middot; AS OF {as_of_date} &middot; NSE STOCKS &ge; &#8377;1,000 CR ({breadth['total_stocks']:,})</div>
     <a href="MARKET_REPORT.pdf" download="MARKET_REPORT.pdf" class="pdf-btn no-print">Download PDF</a>
   </div>
   <h1>MidSmall 400 {'above' if ms_row['Gap']>=0 else 'below'} 20-DMA, NSE breadth at {breadth['above20_now']}%</h1>
   <div class="sub">
     Nifty MidSmallcap 400 moved {ms_row['Week']:+.2f}% on the week and finished {abs(ms_row['Gap']):.1f}%
-    {'above' if ms_row['Gap']>=0 else 'below'} its 20-DMA. {breadth['above20_now']}% of all {breadth['total_stocks']:,} NSE stocks are above their 20-DMA
+    {'above' if ms_row['Gap']>=0 else 'below'} its 20-DMA. {breadth['above20_now']}% of {breadth['total_stocks']:,} NSE stocks (&ge; &#8377;1,000 Cr MCap) are above their 20-DMA
     (vs {breadth['above20_prev_wk']}% a week ago). {best_grp['Theme']} led groups with 6+ stocks ({best_grp['Week']:+.1f}%).
   </div>
 
@@ -689,7 +696,7 @@ def render_html(idx_df, breadth, gdf, strong_themes, top_movers, group_stocks_ma
       <div class="muted small">{best_grp['Week']:+.1f}% median week &middot; {best_grp['Above20']}% above 20-DMA</div>
     </div>
     <div class="card">
-      <div class="card-title">ALL NSE BREADTH</div>
+      <div class="card-title">NSE BREADTH (&ge; 1K CR)</div>
       <div class="kpi">{breadth['above20_now']}% above 20-DMA</div>
       <div class="muted small">Prior week {breadth['above20_prev_wk']}% &middot; {breadth['wk_rose']} rose, {breadth['wk_fell']} fell</div>
     </div>
@@ -724,7 +731,7 @@ def render_html(idx_df, breadth, gdf, strong_themes, top_movers, group_stocks_ma
 
   <div class="card">
     <h2>EMA Trend Regime (Date-Wise &amp; Group Participation)</h2>
-    <div class="muted small">Daily scan of all NSE stocks by 9 / 21 / 50 EMA stack &amp; 21 EMA price confirmation &middot; Select a tab below to inspect group participation</div>
+    <div class="muted small">Daily scan of NSE stocks (&ge; &#8377;1,000 Cr) by 9 / 21 / 50 EMA stack &amp; 21 EMA price confirmation &middot; Select a tab below to inspect group participation</div>
     <table>
       <thead>
         <tr>
@@ -807,7 +814,7 @@ def render_html(idx_df, breadth, gdf, strong_themes, top_movers, group_stocks_ma
 
   <div class="card">
     <h2>Groups by weekly move</h2>
-    <div class="muted small">Median weekly move of all NSE stocks in each Basic Industry &middot; Click any group to see which stocks fit the filter</div>
+    <div class="muted small">Median weekly move of NSE stocks (&ge; &#8377;1,000 Cr) in each Basic Industry &middot; Click any group to see which stocks fit the filter</div>
     <table>
       <thead><tr><th>#</th><th>Theme</th><th>Week</th><th>Prior</th><th>Above 20-DMA</th><th class="right">%</th><th class="right">Stocks</th></tr></thead>
       <tbody>{grp_rows}</tbody>
@@ -897,7 +904,7 @@ function renderDrawer(rowId, filterMode) {{
     above20: 'above 20-DMA',
     above50: 'above 50-DMA',
     rs80: 'with RS >= 80',
-    all: 'all NSE stocks'
+    all: 'all NSE stocks (>= 1K Cr)'
   }};
 
   const pillsHtml = filtered.length
