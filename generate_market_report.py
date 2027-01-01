@@ -575,13 +575,15 @@ def render_html(idx_df, breadth, gdf, strong_themes, top_movers, group_stocks_ma
 
     movers_cards = ""
     for theme, sub in top_movers:
-        items = "".join(
-            f"<div class='mover-row'><div><b>{s['Stock Name']}</b>"
-            f"<div class='muted small'>{str(s['Company Name'])[:26]}</div></div>"
-            f"<div class='right'>{fmt_pct(s['Week'])} "
-            f"<span class='muted small'>{f'{s[\"Market Cap(Cr.)\"]:,.0f} Cr' if pd.notna(s['Market Cap(Cr.)']) else '-'}</span></div></div>"
-            for _, s in sub.iterrows()
-        )
+        items = ""
+        for _, s in sub.iterrows():
+            mcap = f"{s['Market Cap(Cr.)']:,.0f} Cr" if pd.notna(s["Market Cap(Cr.)"]) else "-"
+            items += (
+                f"<div class='mover-row'><div><b>{s['Stock Name']}</b>"
+                f"<div class='muted small'>{str(s['Company Name'])[:26]}</div></div>"
+                f"<div class='right'>{fmt_pct(s['Week'])} "
+                f"<span class='muted small'>{mcap}</span></div></div>"
+            )
         movers_cards += f"<div class='card'><div class='card-title'>{theme.upper()}: TOP MOVERS</div>{items}</div>"
 
     group_stocks_json = json.dumps(group_stocks_map)
