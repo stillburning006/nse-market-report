@@ -444,8 +444,10 @@ def compute_groups_and_themes(df: pd.DataFrame, closes: pd.DataFrame, highs: pd.
         ),
     }
 
+    is_healthy_pullback = (gdf["Rot_Score"] < 0) & (gdf["Median_RS"] >= 65) & (gdf["Vol_Ratio"] < 0.85)
     rot_in = gdf[gdf["Rot_Score"] >= 0].sort_values(["Rot_Score", "RS_Chg"], ascending=[False, False])
-    rot_out = gdf[gdf["Rot_Score"] < 0].sort_values(["Rot_Score", "RS_Chg"], ascending=[True, True])
+    rot_pullback = gdf[is_healthy_pullback].sort_values(["Median_RS", "Vol_Ratio"], ascending=[False, True])
+    rot_out = gdf[(gdf["Rot_Score"] < 0) & (~is_healthy_pullback)].sort_values(["Rot_Score", "RS_Chg"], ascending=[True, True])
 
     strong_themes = (
         gdf[(gdf["DOS_Last20"] > gdf["DOS_Prev20"]) & (gdf["DOS_Last20"] >= 5)]
