@@ -477,13 +477,14 @@ def fmt_pct(v):
 
 def build_ema_group_rows(df_tab, count_col, pct_col, prefix, filter_key, bar_color, count_cls):
     if len(df_tab) == 0:
-        return '<tr><td colspan="7" class="muted">No groups currently have stocks in this EMA regime.</td></tr>'
+        return '<tr><td colspan="8" class="muted">No groups currently have stocks in this EMA regime.</td></tr>'
     rows_html = ""
     for i, r in df_tab.iterrows():
         row_id = f"{prefix}-drawer-{i}"
         theme_attr = html_mod.escape(r["Theme"], quote=True)
         rows_html += f"""
         <tr class="clickable-row" data-theme="{theme_attr}" onclick="toggleDrawer('{row_id}', this.dataset.theme, '{filter_key}')">
+            <td class="no-print" onclick="event.stopPropagation();"><input type="checkbox" class="grp-chk row-chk" data-theme="{theme_attr}"></td>
             <td class="muted">{i+1}</td>
             <td><span class="chevron" id="chev-{row_id}">&#9656;</span> <b>{html_mod.escape(r['Theme'])}</b></td>
             <td><b class="{count_cls}">{r[count_col]}</b> <span class="muted">/ {r['Stocks']}</span></td>
@@ -492,7 +493,7 @@ def build_ema_group_rows(df_tab, count_col, pct_col, prefix, filter_key, bar_col
             <td>{fmt_pct(r['Week'])}</td>
             <td class="right">{r['Median_RS']}</td>
         </tr>
-        <tr id="{row_id}" class="drawer-row no-print" style="display:none;"><td colspan="7" class="drawer-cell"></td></tr>"""
+        <tr id="{row_id}" class="drawer-row no-print" style="display:none;"><td colspan="8" class="drawer-cell"></td></tr>"""
     return rows_html
 
 
@@ -563,13 +564,14 @@ def render_html(idx_df, breadth, gdf, strong_themes, top_movers, group_stocks_ma
 
     cw_rows = ""
     if len(cw_df) == 0:
-        cw_rows = '<tr><td colspan="7" class="muted">No stocks currently pass the Combined Winner filter.</td></tr>'
+        cw_rows = '<tr><td colspan="8" class="muted">No stocks currently pass the Combined Winner filter.</td></tr>'
     else:
         for i, r in cw_df.iterrows():
             row_id = f"cw-drawer-{i}"
             theme_attr = html_mod.escape(r["Theme"], quote=True)
             cw_rows += f"""
             <tr class="clickable-row" data-theme="{theme_attr}" onclick="toggleDrawer('{row_id}', this.dataset.theme, 'cw')">
+                <td class="no-print" onclick="event.stopPropagation();"><input type="checkbox" class="grp-chk row-chk" data-theme="{theme_attr}"></td>
                 <td class="muted">{i+1}</td>
                 <td><span class="chevron" id="chev-{row_id}">&#9656;</span> <b>{html_mod.escape(r['Theme'])}</b></td>
                 <td><b class="pos">{r['CW_Count']}</b> <span class="muted">/ {r['Stocks']}</span></td>
@@ -578,7 +580,7 @@ def render_html(idx_df, breadth, gdf, strong_themes, top_movers, group_stocks_ma
                 <td>{fmt_pct(r['Week'])}</td>
                 <td class="right">{r['Median_RS']}</td>
             </tr>
-            <tr id="{row_id}" class="drawer-row no-print" style="display:none;"><td colspan="7" class="drawer-cell"></td></tr>"""
+            <tr id="{row_id}" class="drawer-row no-print" style="display:none;"><td colspan="8" class="drawer-cell"></td></tr>"""
 
     st_rows = ""
     for idx, (_, r) in enumerate(strong_themes.iterrows()):
@@ -644,6 +646,7 @@ def render_html(idx_df, breadth, gdf, strong_themes, top_movers, group_stocks_ma
   .grid-3 {{ display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin:18px 0; }}
   @media (max-width: 820px) {{ .grid-2, .grid-3 {{ grid-template-columns:1fr; }} }}
   .card {{ background:#13151a; border:1px solid #222630; border-radius:8px; padding:16px; margin-bottom:16px; }}
+  .card-header-bar {{ display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }}
   .card-title {{ font-size:11px; letter-spacing:1.1px; color:#9ca3af; text-transform:uppercase; margin-bottom:8px; }}
   .kpi {{ font-size:20px; font-weight:700; color:#fff; }}
   .pos {{ color:#22c55e; font-weight:600; }}
@@ -656,6 +659,7 @@ def render_html(idx_df, breadth, gdf, strong_themes, top_movers, group_stocks_ma
   table {{ width:100%; border-collapse:collapse; font-size:13px; margin-top:10px; }}
   th {{ text-align:left; font-size:11px; color:#9ca3af; text-transform:uppercase; border-bottom:1px solid #222630; padding:8px 6px; }}
   td {{ padding:8px 6px; border-bottom:1px solid #1b1e26; }}
+  .grp-chk {{ accent-color:#22c55e; cursor:pointer; width:15px; height:15px; vertical-align:middle; margin:0; }}
   .bars {{ display:flex; align-items:flex-end; justify-content:space-between; height:160px; padding:14px 6px 0; border-bottom:1px solid #222630; }}
   .bar-col {{ display:flex; flex-direction:column; align-items:center; width:8%; }}
   .bar-fill {{ width:100%; background:#22c55e; border-radius:3px 3px 0 0; }}
@@ -673,7 +677,7 @@ def render_html(idx_df, breadth, gdf, strong_themes, top_movers, group_stocks_ma
   .rot-more-wrap {{ text-align:center; margin-top:14px; padding-top:10px; border-top:1px solid #1b1e26; }}
   .rot-more-btn {{ background:#161922; color:#e5e7eb; border:1px solid #2d3340; border-radius:6px; padding:7px 18px; font-size:12px; font-weight:600; cursor:pointer; }}
   .rot-more-btn:hover {{ background:#1f2430; border-color:#22c55e; color:#22c55e; }}
-  .ema-tabs {{ display:flex; flex-wrap:wrap; gap:8px; margin:18px 0 6px; padding-top:14px; border-top:1px solid #222630; }}
+  .ema-tabs {{ display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:18px 0 6px; padding-top:14px; border-top:1px solid #222630; }}
   .ema-tab-btn {{ background:#161922; color:#9ca3af; border:1px solid #262b36; border-radius:6px; padding:7px 14px; font-size:12px; font-weight:700; cursor:pointer; }}
   .ema-tab-btn:hover {{ background:#1f2430; color:#e5e7eb; }}
   .ema-tab-btn.active-lead {{ background:rgba(34,197,94,0.16); color:#22c55e; border-color:rgba(34,197,94,0.5); }}
@@ -704,8 +708,8 @@ def render_html(idx_df, breadth, gdf, strong_themes, top_movers, group_stocks_ma
   .drawer-controls {{ display:flex; flex-wrap:wrap; gap:6px; align-items:center; }}
   .filter-btn {{ background:#161922; color:#9ca3af; border:1px solid #262b36; border-radius:5px; padding:3px 9px; font-size:11px; cursor:pointer; }}
   .filter-btn.active {{ background:rgba(34,197,94,0.16); color:#22c55e; border-color:rgba(34,197,94,0.45); font-weight:600; }}
-  .copy-btn {{ background:#1f2937; color:#e5e7eb; border:1px solid #374151; border-radius:5px; padding:4px 10px; font-size:11px; cursor:pointer; font-weight:600; }}
-  .copy-btn:hover {{ background:#374151; }}
+  .copy-btn {{ background:#1f2937; color:#e5e7eb; border:1px solid #374151; border-radius:5px; padding:5px 11px; font-size:11px; cursor:pointer; font-weight:600; }}
+  .copy-btn:hover {{ background:#374151; border-color:#22c55e; color:#22c55e; }}
   .pill-grid {{ display:flex; flex-wrap:wrap; gap:7px; }}
   .stock-pill {{ display:inline-flex; align-items:center; gap:6px; background:#151821; border:1px solid #262b36; border-radius:6px; padding:5px 9px; font-size:12px; }}
   .stock-pill.pass {{ border-color:rgba(34,197,94,0.45); background:rgba(34,197,94,0.08); }}
@@ -777,8 +781,11 @@ def render_html(idx_df, breadth, gdf, strong_themes, top_movers, group_stocks_ma
   </div>
 
   <div class="card">
-    <h2>Custom Momentum Scanner (Interactive)</h2>
-    <div class="muted small">Filter stocks gaining X% to Y% in N days (1&ndash;60), within A% of B-Month High (1&ndash;12), and Market Cap range &middot; Click any group to view &amp; copy to TradingView</div>
+    <div class="card-header-bar">
+      <h2 style="margin:0;">Custom Momentum Scanner (Interactive)</h2>
+      <button class="copy-btn no-print" onclick="copySelectedTV(this, 'cm-tbody', 'cm', 'cm-tv-fallback')">Copy Selected TV</button>
+    </div>
+    <div class="muted small" style="margin-top:6px;">Filter stocks gaining X% to Y% in N days (1&ndash;60), within A% of B-Month High (1&ndash;12), and Market Cap range &middot; Tick groups to bulk-copy to TradingView</div>
     <div class="cm-controls no-print">
       <div class="cm-field">
         <label for="cm-pct">Min Gain (%)</label>
@@ -815,16 +822,22 @@ def render_html(idx_df, breadth, gdf, strong_themes, top_movers, group_stocks_ma
         <button class="cm-preset-btn" onclick="setCmPreset(20, 20)">20% / 20D</button>
       </div>
     </div>
+    <div id="cm-tv-fallback" class="no-print"></div>
     <div id="cm-summary" class="muted small" style="margin-bottom:4px;"></div>
     <table>
-      <thead><tr><th>#</th><th>Theme</th><th>Passing</th><th>Participation</th><th class="right">%</th><th>Week</th><th class="right">Med RS</th></tr></thead>
+      <thead>
+        <tr>
+          <th class="no-print" style="width:26px;"><input type="checkbox" id="cm-select-all" class="grp-chk" title="Select All" onchange="toggleSelectAll('cm-tbody', this.checked)"></th>
+          <th>#</th><th>Theme</th><th>Passing</th><th>Participation</th><th class="right">%</th><th>Week</th><th class="right">Med RS</th>
+        </tr>
+      </thead>
       <tbody id="cm-tbody"></tbody>
     </table>
   </div>
 
   <div class="card">
     <h2>EMA Trend Regime (Date-Wise &amp; Group Participation)</h2>
-    <div class="muted small">Daily scan of NSE stocks (&ge; &#8377;1,000 Cr) by 9 / 21 / 50 EMA stack &amp; 21 EMA price confirmation &middot; Select a tab below to inspect group participation</div>
+    <div class="muted small">Daily scan of NSE stocks (&ge; &#8377;1,000 Cr) by 9 / 21 / 50 EMA stack &amp; 21 EMA price confirmation &middot; Tick groups below to bulk-copy to TradingView</div>
     <table>
       <thead>
         <tr>
@@ -841,37 +854,59 @@ def render_html(idx_df, breadth, gdf, strong_themes, top_movers, group_stocks_ma
       <button id="ema-btn-leading" class="ema-tab-btn active-lead" onclick="switchEmaTab('leading')">Leading ({ema_tabs['lead_total']})</button>
       <button id="ema-btn-mediocre" class="ema-tab-btn" onclick="switchEmaTab('mediocre')">Mediocre ({ema_tabs['med_total']})</button>
       <button id="ema-btn-lagging" class="ema-tab-btn" onclick="switchEmaTab('lagging')">Lagging ({ema_tabs['lag_total']})</button>
+      <button class="copy-btn" style="margin-left:auto;" onclick="copySelectedEmaTV(this)">Copy Selected TV</button>
     </div>
+    <div id="ema-tv-fallback" class="no-print"></div>
 
     <div id="ema-panel-leading" class="ema-panel">
       <table>
-        <thead><tr><th>#</th><th>Theme</th><th>Leading</th><th>Participation</th><th class="right">%</th><th>Week</th><th class="right">Med RS</th></tr></thead>
-        <tbody>{ema_lead_rows}</tbody>
+        <thead>
+          <tr>
+            <th class="no-print" style="width:26px;"><input type="checkbox" class="grp-chk" title="Select All" onchange="toggleSelectAll('ema-tbody-leading', this.checked)"></th>
+            <th>#</th><th>Theme</th><th>Leading</th><th>Participation</th><th class="right">%</th><th>Week</th><th class="right">Med RS</th>
+          </tr>
+        </thead>
+        <tbody id="ema-tbody-leading">{ema_lead_rows}</tbody>
       </table>
     </div>
     <div id="ema-panel-mediocre" class="ema-panel" style="display:none;">
       <table>
-        <thead><tr><th>#</th><th>Theme</th><th>Mediocre</th><th>Participation</th><th class="right">%</th><th>Week</th><th class="right">Med RS</th></tr></thead>
-        <tbody>{ema_med_rows}</tbody>
+        <thead>
+          <tr>
+            <th class="no-print" style="width:26px;"><input type="checkbox" class="grp-chk" title="Select All" onchange="toggleSelectAll('ema-tbody-mediocre', this.checked)"></th>
+            <th>#</th><th>Theme</th><th>Mediocre</th><th>Participation</th><th class="right">%</th><th>Week</th><th class="right">Med RS</th>
+          </tr>
+        </thead>
+        <tbody id="ema-tbody-mediocre">{ema_med_rows}</tbody>
       </table>
     </div>
     <div id="ema-panel-lagging" class="ema-panel" style="display:none;">
       <table>
-        <thead><tr><th>#</th><th>Theme</th><th>Lagging</th><th>Participation</th><th class="right">%</th><th>Week</th><th class="right">Med RS</th></tr></thead>
-        <tbody>{ema_lag_rows}</tbody>
+        <thead>
+          <tr>
+            <th class="no-print" style="width:26px;"><input type="checkbox" class="grp-chk" title="Select All" onchange="toggleSelectAll('ema-tbody-lagging', this.checked)"></th>
+            <th>#</th><th>Theme</th><th>Lagging</th><th>Participation</th><th class="right">%</th><th>Week</th><th class="right">Med RS</th>
+          </tr>
+        </thead>
+        <tbody id="ema-tbody-lagging">{ema_lag_rows}</tbody>
       </table>
     </div>
   </div>
 
   <div class="card">
-    <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+    <div class="card-header-bar">
       <h2 style="margin:0;">Combined Winner</h2>
-      <button class="copy-btn no-print" onclick="copyAllCombinedWinner(this)">Copy All TV WL</button>
+      <button class="copy-btn no-print" onclick="copySelectedTV(this, 'cw-tbody', 'cw', 'cw-tv-fallback')">Copy Selected TV</button>
     </div>
-    <div class="muted small" style="margin-top:6px;">Groups ranked by stock participation passing the Combined Winner scan (MCap 1K&ndash;20K Cr, 20D Turnover &gt; 10 Cr, &gt;200-DMA, and 1M &gt;20% OR 3M &ge;30% OR within 25% of 52W High &gt;50-DMA) &middot; Click any group to view passing stocks</div>
+    <div class="muted small" style="margin-top:6px;">Groups ranked by stock participation passing the Combined Winner scan (MCap 1K&ndash;20K Cr, 20D Turnover &gt; 10 Cr, &gt;200-DMA, and 1M &gt;20% OR 3M &ge;30% OR within 25% of 52W High &gt;50-DMA) &middot; Tick groups to bulk-copy to TradingView</div>
     <div id="cw-tv-fallback" class="no-print"></div>
     <table>
-      <thead><tr><th>#</th><th>Theme</th><th>Passing</th><th>Participation</th><th class="right">%</th><th>Week</th><th class="right">Med RS</th></tr></thead>
+      <thead>
+        <tr>
+          <th class="no-print" style="width:26px;"><input type="checkbox" class="grp-chk" title="Select All" onchange="toggleSelectAll('cw-tbody', this.checked)"></th>
+          <th>#</th><th>Theme</th><th>Passing</th><th>Participation</th><th class="right">%</th><th>Week</th><th class="right">Med RS</th>
+        </tr>
+      </thead>
       <tbody id="cw-tbody">{cw_rows}</tbody>
     </table>
   </div>
@@ -910,8 +945,11 @@ def render_html(idx_df, breadth, gdf, strong_themes, top_movers, group_stocks_ma
   </div>
 
   <div class="card">
-    <h2>Groups by RS Rating / Near Month High</h2>
-    <div class="muted small">Choose RS Rating, Near Month High, or Both to rank industry groups by participation &middot; Click any group to inspect stocks &amp; copy to TradingView</div>
+    <div class="card-header-bar">
+      <h2 style="margin:0;">Groups by RS Rating / Near Month High</h2>
+      <button class="copy-btn no-print" onclick="copySelectedTV(this, 'rsh-tbody', 'rsh', 'rsh-tv-fallback')">Copy Selected TV</button>
+    </div>
+    <div class="muted small" style="margin-top:6px;">Choose RS Rating, Near Month High, or Both to rank industry groups by participation &middot; Tick groups to bulk-copy to TradingView</div>
 
     <div class="mode-tabs no-print">
       <button id="rsh-btn-rs" class="mode-btn active" onclick="setRshMode('rs')">RS Rating</button>
@@ -935,9 +973,15 @@ def render_html(idx_df, breadth, gdf, strong_themes, top_movers, group_stocks_ma
       <button class="cm-apply-btn" onclick="runRshScanner()">Scan</button>
     </div>
 
+    <div id="rsh-tv-fallback" class="no-print"></div>
     <div id="rsh-summary" class="muted small" style="margin-bottom:4px;"></div>
     <table>
-      <thead><tr><th>#</th><th>Theme</th><th>Passing</th><th>Participation</th><th class="right">%</th><th>Week</th><th class="right">Med RS</th></tr></thead>
+      <thead>
+        <tr>
+          <th class="no-print" style="width:26px;"><input type="checkbox" id="rsh-select-all" class="grp-chk" title="Select All" onchange="toggleSelectAll('rsh-tbody', this.checked)"></th>
+          <th>#</th><th>Theme</th><th>Passing</th><th>Participation</th><th class="right">%</th><th>Week</th><th class="right">Med RS</th>
+        </tr>
+      </thead>
       <tbody id="rsh-tbody"></tbody>
     </table>
   </div>
@@ -960,6 +1004,87 @@ const GROUP_META = {group_meta_json};
 let CM_RESULTS = {{}};
 let RSH_MODE = 'rs';
 let RSH_RESULTS = {{}};
+let ACTIVE_EMA_TAB = 'leading';
+
+function toggleSelectAll(tbodyId, checked) {{
+  const tbody = document.getElementById(tbodyId);
+  if (!tbody) return;
+  tbody.querySelectorAll('input.row-chk').forEach(chk => {{
+    chk.checked = checked;
+  }});
+}}
+
+function copyTextWithFallback(btn, text, fallbackId, defaultLabel) {{
+  if (!text) return;
+  const markCopied = () => {{
+    btn.textContent = 'Copied!';
+    setTimeout(() => btn.textContent = defaultLabel, 1600);
+  }};
+
+  const showFallback = () => {{
+    const wrap = document.getElementById(fallbackId);
+    if (!wrap) return;
+    let box = wrap.querySelector('.tv-copy-box');
+    if (!box) {{
+      box = document.createElement('input');
+      box.type = 'text';
+      box.readOnly = true;
+      box.className = 'tv-copy-box';
+      box.style.cssText = 'width:100%;margin-top:8px;margin-bottom:6px;padding:7px 10px;background:#0b0c0e;color:#22c55e;border:1px solid #22c55e;border-radius:6px;font-size:12px;font-family:monospace;outline:none;';
+      box.onclick = (e) => {{ e.stopPropagation(); box.select(); }};
+      wrap.appendChild(box);
+    }}
+    box.value = text;
+    box.focus();
+    box.select();
+    btn.textContent = 'Press Ctrl+C';
+    setTimeout(() => btn.textContent = defaultLabel, 2500);
+  }};
+
+  if (navigator.clipboard && window.isSecureContext && window.self === window.top) {{
+    navigator.clipboard.writeText(text).then(markCopied).catch(showFallback);
+  }} else {{
+    showFallback();
+  }}
+}}
+
+function copySelectedTV(btn, tbodyId, sourceType, fallbackId) {{
+  const tbody = document.getElementById(tbodyId);
+  if (!tbody) return;
+  const checkedBoxes = tbody.querySelectorAll('input.row-chk:checked');
+  const defaultLabel = 'Copy Selected TV';
+
+  if (checkedBoxes.length === 0) {{
+    btn.textContent = 'Tick groups first';
+    setTimeout(() => btn.textContent = defaultLabel, 1600);
+    return;
+  }}
+
+  const parts = [];
+  checkedBoxes.forEach(chk => {{
+    const theme = chk.dataset.theme;
+    let passing = [];
+    if (sourceType === 'cm') {{
+      passing = CM_RESULTS[theme] || [];
+    }} else if (sourceType === 'rsh') {{
+      passing = RSH_RESULTS[theme] || [];
+    }} else if (sourceType === 'cw') {{
+      passing = (GROUP_STOCKS[theme] || []).filter(s => s.cw);
+    }} else if (sourceType === 'leading' || sourceType === 'mediocre' || sourceType === 'lagging') {{
+      passing = (GROUP_STOCKS[theme] || []).filter(s => s.ema === sourceType);
+    }}
+    if (passing.length > 0) {{
+      parts.push('###' + theme.replace(/,/g, '') + ',' + passing.map(s => 'NSE:' + s.symbol).join(','));
+    }}
+  }});
+
+  copyTextWithFallback(btn, parts.join(','), fallbackId, defaultLabel);
+}}
+
+function copySelectedEmaTV(btn) {{
+  const tbodyId = 'ema-tbody-' + ACTIVE_EMA_TAB;
+  copySelectedTV(btn, tbodyId, ACTIVE_EMA_TAB, 'ema-tv-fallback');
+}}
 
 function setRshMode(mode) {{
   RSH_MODE = mode;
@@ -983,6 +1108,9 @@ function runRshScanner() {{
   if (isNaN(months) || months < 1) months = 1;
   if (months > 12) months = 12;
   document.getElementById('rsh-mo').value = months;
+
+  const selAll = document.getElementById('rsh-select-all');
+  if (selAll) selAll.checked = false;
 
   RSH_RESULTS = {{}};
   const ranked = [];
@@ -1037,7 +1165,7 @@ function runRshScanner() {{
 
   const tbody = document.getElementById('rsh-tbody');
   if (ranked.length === 0) {{
-    tbody.innerHTML = '<tr><td colspan="7" class="muted">No stocks match the selected criteria.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="8" class="muted">No stocks match the selected criteria.</td></tr>';
     return;
   }}
 
@@ -1048,6 +1176,7 @@ function runRshScanner() {{
     const safeTheme = r.theme.replace(/"/g, '&quot;');
     return `
       <tr class="clickable-row" data-theme="${{safeTheme}}" onclick="toggleRshDrawer('${{rowId}}', this.dataset.theme, ${{months}})">
+        <td class="no-print" onclick="event.stopPropagation();"><input type="checkbox" class="grp-chk row-chk" data-theme="${{safeTheme}}"></td>
         <td class="muted">${{i + 1}}</td>
         <td><span class="chevron" id="chev-${{rowId}}">&#9656;</span> <b>${{r.theme}}</b></td>
         <td><b class="pos">${{r.count}}</b> <span class="muted">/ ${{r.total}}</span></td>
@@ -1056,7 +1185,7 @@ function runRshScanner() {{
         <td><span class="${{wkCls}}">${{wkStr}}</span></td>
         <td class="right">${{r.rs}}</td>
       </tr>
-      <tr id="${{rowId}}" class="drawer-row no-print" style="display:none;"><td colspan="7" class="drawer-cell"></td></tr>`;
+      <tr id="${{rowId}}" class="drawer-row no-print" style="display:none;"><td colspan="8" class="drawer-cell"></td></tr>`;
   }}).join('');
 }}
 
@@ -1132,6 +1261,9 @@ function runCustomMomentum() {{
   if (months > 12) months = 12;
   document.getElementById('cm-near-mo').value = months;
 
+  const selAll = document.getElementById('cm-select-all');
+  if (selAll) selAll.checked = false;
+
   const pctThresh = isNaN(minPct) ? -1e9 : minPct;
   const maxThresh = isNaN(maxPct) ? Infinity : maxPct;
   const distThresh = isNaN(maxDist) ? Infinity : maxDist;
@@ -1188,7 +1320,7 @@ function runCustomMomentum() {{
 
   const tbody = document.getElementById('cm-tbody');
   if (ranked.length === 0) {{
-    tbody.innerHTML = '<tr><td colspan="7" class="muted">No stocks match the current filter criteria. Try widening your Gain % or Within % of High range.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="8" class="muted">No stocks match the current filter criteria. Try widening your Gain % or Within % of High range.</td></tr>';
     return;
   }}
 
@@ -1199,6 +1331,7 @@ function runCustomMomentum() {{
     const safeTheme = r.theme.replace(/"/g, '&quot;');
     return `
       <tr class="clickable-row" data-theme="${{safeTheme}}" onclick="toggleCmDrawer('${{rowId}}', this.dataset.theme, ${{days}}, ${{months}})">
+        <td class="no-print" onclick="event.stopPropagation();"><input type="checkbox" class="grp-chk row-chk" data-theme="${{safeTheme}}"></td>
         <td class="muted">${{i + 1}}</td>
         <td><span class="chevron" id="chev-${{rowId}}">&#9656;</span> <b>${{r.theme}}</b></td>
         <td><b class="pos">${{r.count}}</b> <span class="muted">/ ${{r.total}}</span></td>
@@ -1207,7 +1340,7 @@ function runCustomMomentum() {{
         <td><span class="${{wkCls}}">${{wkStr}}</span></td>
         <td class="right">${{r.rs}}</td>
       </tr>
-      <tr id="${{rowId}}" class="drawer-row no-print" style="display:none;"><td colspan="7" class="drawer-cell"></td></tr>`;
+      <tr id="${{rowId}}" class="drawer-row no-print" style="display:none;"><td colspan="8" class="drawer-cell"></td></tr>`;
   }}).join('');
 }}
 
@@ -1258,6 +1391,7 @@ function toggleCmDrawer(rowId, themeName, days, months) {{
 }}
 
 function switchEmaTab(tab) {{
+  ACTIVE_EMA_TAB = tab;
   ['leading', 'mediocre', 'lagging'].forEach(t => {{
     const panel = document.getElementById('ema-panel-' + t);
     const btn = document.getElementById('ema-btn-' + t);
@@ -1408,51 +1542,6 @@ function copyTV(btn, rowId) {{
     navigator.clipboard.writeText(text).then(markCopied).catch(showInlineBox);
   }} else {{
     showInlineBox();
-  }}
-}}
-
-function copyAllCombinedWinner(btn) {{
-  const rows = document.querySelectorAll('#cw-tbody tr.clickable-row');
-  const parts = [];
-  rows.forEach(tr => {{
-    const theme = tr.dataset.theme;
-    const passing = (GROUP_STOCKS[theme] || []).filter(s => s.cw);
-    if (passing.length > 0) {{
-      parts.push('###' + theme.replace(/,/g, '') + ',' + passing.map(s => 'NSE:' + s.symbol).join(','));
-    }}
-  }});
-  const text = parts.join(',');
-  if (!text) return;
-
-  const markCopied = () => {{
-    const orig = btn.textContent;
-    btn.textContent = 'Copied All!';
-    setTimeout(() => btn.textContent = orig, 1600);
-  }};
-
-  const showFallback = () => {{
-    const wrap = document.getElementById('cw-tv-fallback');
-    let box = wrap.querySelector('.tv-copy-box');
-    if (!box) {{
-      box = document.createElement('input');
-      box.type = 'text';
-      box.readOnly = true;
-      box.className = 'tv-copy-box';
-      box.style.cssText = 'width:100%;margin-top:8px;padding:7px 10px;background:#0b0c0e;color:#22c55e;border:1px solid #22c55e;border-radius:6px;font-size:12px;font-family:monospace;outline:none;';
-      box.onclick = (e) => {{ e.stopPropagation(); box.select(); }};
-      wrap.appendChild(box);
-    }}
-    box.value = text;
-    box.focus();
-    box.select();
-    btn.textContent = 'Press Ctrl+C';
-    setTimeout(() => btn.textContent = 'Copy All TV WL', 2500);
-  }};
-
-  if (navigator.clipboard && window.isSecureContext && window.self === window.top) {{
-    navigator.clipboard.writeText(text).then(markCopied).catch(showFallback);
-  }} else {{
-    showFallback();
   }}
 }}
 
