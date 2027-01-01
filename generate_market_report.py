@@ -268,13 +268,32 @@ def compute_groups_and_themes(df: pd.DataFrame, closes: pd.DataFrame, highs: pd.
     # Pre-compute 1M..12M rolling highs (21 trading days per month) for interactive Near Month High filter
     month_highs_list = [highs.iloc[-min(len(highs), m * 21):].max() for m in range(1, 13)]
 
-    # 63-day (3M) RS percentile (1-99): Now, 5D ago, 10D ago
-    ret_63d = (closes.iloc[-1] / closes.iloc[-64] - 1) * 100 if len(closes) >= 64 else wk_ret
-    rs_now = ret_63d.rank(pct=True) * 99
-    ret_63d_prev = (closes.iloc[-6] / closes.iloc[-69] - 1) * 100 if len(closes) >= 69 else prior_wk_ret
-    rs_prev = ret_63d_prev.rank(pct=True) * 99
-    ret_63d_10d = (closes.iloc[-11] / closes.iloc[-74] - 1) * 100 if len(closes) >= 74 else prior_wk_ret
-    rs_10d = ret_63d_10d.rank(pct=True) * 99
+   # 12-Month Weighted RS percentile (1-99): 3M (40%), 6M (20%), 9M (20%), 12M (20%)
+    def calc_ibd_rs(closes_df: pd.DataFrame, offset: int = 0) -> pd.Series:
+        end_idx = len(closes_df) - 1 - offset
+        if end_idx < 21:
+            return pd.Series(50.0, index=closes_df.columns)
+        c_end = closes_df.iloc[end_idx]
+
+        windows = [(63, 0.40), (126, 0.20), (189, 0.20), (252, 0.20)]
+        weighted_sum = pd.Series(0.0, index=closes_df.columns)
+        weight_used = pd.Series(0.0, index=closes_df.columns)
+
+        for days, w in windows:
+            if end_idx >= days:
+                c_prev = closes_df.iloc[end_idx - days]
+                ret = (c_end / c_prev - 1.0) * 100.0
+                valid = ret.notna() & np.isfinite(ret)
+                weighted_sum = weighted_sum + ret.where(valid, 0.0) * w
+                weight_used = weight_used + valid.astype(float) * w
+
+        # Normalize by available weights so recent IPOs (< 12M history) are still rated fairly
+        score = weighted_sum / weight_used.replace(0, np.nan)
+        return (score.rank(pct=True) * 99).clip(1, 99)
+
+    rs_now = calc_ibd_rs(closes, offset=0)
+    rs_prev = calc_ibd_rs(closes, offset=5)
+    rs_10d = calc_ibd_rs(closes, offset=10)
 
     vol_5d = volumes.iloc[-5:].mean()
     vol_20d = volumes.iloc[-20:].mean().replace(0, np.nan)
