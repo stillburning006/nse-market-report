@@ -319,8 +319,18 @@ def compute_groups_and_themes(df: pd.DataFrame, closes: pd.DataFrame, highs: pd.
 
         rs_chg = round(g_rs - g_rs_prev)
         abv20_chg = round(g_abv20 - g_abv20_prev)
-        rot_score = rs_chg + (0.5 * abv20_chg) + ((g_vol_ratio - 1.0) * 15.0)
+        base_momentum = rs_chg + (0.5 * abv20_chg)
 
+        if base_momentum >= 0:
+            # Up move + high volume = strong accumulation
+            rot_score = base_momentum + max(0.0, (g_vol_ratio - 1.0) * 20.0)
+        else:
+            if g_vol_ratio >= 1.0:
+                # Pullback/retracement + high volume = real distribution
+                rot_score = base_momentum - ((g_vol_ratio - 1.0) * 25.0)
+            else:
+                # Pullback/consolidation + low volume = healthy dry-up (dampen penalty)
+                rot_score = base_momentum * max(0.35, g_vol_ratio)
         stocks_list = []
         for t in tickers:
             sym = t.replace(".NS", "")
