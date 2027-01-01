@@ -704,7 +704,7 @@ def render_html(idx_df, breadth, gdf, strong_themes, top_movers, group_stocks_ma
   .drawer-controls {{ display:flex; flex-wrap:wrap; gap:6px; align-items:center; }}
   .filter-btn {{ background:#161922; color:#9ca3af; border:1px solid #262b36; border-radius:5px; padding:3px 9px; font-size:11px; cursor:pointer; }}
   .filter-btn.active {{ background:rgba(34,197,94,0.16); color:#22c55e; border-color:rgba(34,197,94,0.45); font-weight:600; }}
-  .copy-btn {{ background:#1f2937; color:#e5e7eb; border:1px solid #374151; border-radius:5px; padding:3px 9px; font-size:11px; cursor:pointer; font-weight:600; }}
+  .copy-btn {{ background:#1f2937; color:#e5e7eb; border:1px solid #374151; border-radius:5px; padding:4px 10px; font-size:11px; cursor:pointer; font-weight:600; }}
   .copy-btn:hover {{ background:#374151; }}
   .pill-grid {{ display:flex; flex-wrap:wrap; gap:7px; }}
   .stock-pill {{ display:inline-flex; align-items:center; gap:6px; background:#151821; border:1px solid #262b36; border-radius:6px; padding:5px 9px; font-size:12px; }}
@@ -864,11 +864,15 @@ def render_html(idx_df, breadth, gdf, strong_themes, top_movers, group_stocks_ma
   </div>
 
   <div class="card">
-    <h2>Combined Winner</h2>
-    <div class="muted small">Groups ranked by stock participation passing the Combined Winner scan (MCap 1K&ndash;20K Cr, 20D Turnover &gt; 10 Cr, &gt;200-DMA, and 1M &gt;20% OR 3M &ge;30% OR within 25% of 52W High &gt;50-DMA) &middot; Click any group to view passing stocks</div>
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+      <h2 style="margin:0;">Combined Winner</h2>
+      <button class="copy-btn no-print" onclick="copyAllCombinedWinner(this)">Copy All TV WL</button>
+    </div>
+    <div class="muted small" style="margin-top:6px;">Groups ranked by stock participation passing the Combined Winner scan (MCap 1K&ndash;20K Cr, 20D Turnover &gt; 10 Cr, &gt;200-DMA, and 1M &gt;20% OR 3M &ge;30% OR within 25% of 52W High &gt;50-DMA) &middot; Click any group to view passing stocks</div>
+    <div id="cw-tv-fallback" class="no-print"></div>
     <table>
       <thead><tr><th>#</th><th>Theme</th><th>Passing</th><th>Participation</th><th class="right">%</th><th>Week</th><th class="right">Med RS</th></tr></thead>
-      <tbody>{cw_rows}</tbody>
+      <tbody id="cw-tbody">{cw_rows}</tbody>
     </table>
   </div>
 
@@ -1404,6 +1408,51 @@ function copyTV(btn, rowId) {{
     navigator.clipboard.writeText(text).then(markCopied).catch(showInlineBox);
   }} else {{
     showInlineBox();
+  }}
+}}
+
+function copyAllCombinedWinner(btn) {{
+  const rows = document.querySelectorAll('#cw-tbody tr.clickable-row');
+  const parts = [];
+  rows.forEach(tr => {{
+    const theme = tr.dataset.theme;
+    const passing = (GROUP_STOCKS[theme] || []).filter(s => s.cw);
+    if (passing.length > 0) {{
+      parts.push('###' + theme.replace(/,/g, '') + ',' + passing.map(s => 'NSE:' + s.symbol).join(','));
+    }}
+  }});
+  const text = parts.join(',');
+  if (!text) return;
+
+  const markCopied = () => {{
+    const orig = btn.textContent;
+    btn.textContent = 'Copied All!';
+    setTimeout(() => btn.textContent = orig, 1600);
+  }};
+
+  const showFallback = () => {{
+    const wrap = document.getElementById('cw-tv-fallback');
+    let box = wrap.querySelector('.tv-copy-box');
+    if (!box) {{
+      box = document.createElement('input');
+      box.type = 'text';
+      box.readOnly = true;
+      box.className = 'tv-copy-box';
+      box.style.cssText = 'width:100%;margin-top:8px;padding:7px 10px;background:#0b0c0e;color:#22c55e;border:1px solid #22c55e;border-radius:6px;font-size:12px;font-family:monospace;outline:none;';
+      box.onclick = (e) => {{ e.stopPropagation(); box.select(); }};
+      wrap.appendChild(box);
+    }}
+    box.value = text;
+    box.focus();
+    box.select();
+    btn.textContent = 'Press Ctrl+C';
+    setTimeout(() => btn.textContent = 'Copy All TV WL', 2500);
+  }};
+
+  if (navigator.clipboard && window.isSecureContext && window.self === window.top) {{
+    navigator.clipboard.writeText(text).then(markCopied).catch(showFallback);
+  }} else {{
+    showFallback();
   }}
 }}
 
