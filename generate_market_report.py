@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
 """
 Weekly Indian Equities Market Report Generator
-Replicates the Manas Arora Weekly Market Report layout using NSE_CHARTSMAZE.xlsx
-and live daily OHLCV data via yfinance.
+Scans all NSE stocks in NSE_CHARTSMAZE.xlsx using live daily OHLCV data via yfinance.
 
 Outputs:
 - index.html (dark-themed interactive/printable report)
-- MARKET_REPORT.pdf  (optional, if weasyprint is installed)
+- MARKET_REPORT.pdf (optional, if weasyprint is installed)
 """
 
 import os
@@ -14,7 +13,7 @@ import sys
 import json
 import html as html_mod
 import warnings
-from datetime import datetime, timedelta
+from datetime import datetime
 import numpy as np
 import pandas as pd
 import yfinance as yf
@@ -29,23 +28,23 @@ SHEET_NAME = "NSE Data_Chartsmaze"
 OUTPUT_HTML = "index.html"
 OUTPUT_PDF = "MARKET_REPORT.pdf"
 
-# Universe filter: Top 500 by Market Cap, excluding Top 100 (approximates Nifty MidSmallcap 400)
-# Set USE_MIDSMALL_SLICE = False to run across all stocks with valid Market Cap
-USE_MIDSMALL_SLICE = True
+# Universe filter: False = ALL NSE stocks in NSE_CHARTSMAZE.xlsx
+USE_MIDSMALL_SLICE = False
 TOP_LARGE_EXCLUDE = 100
 UNIVERSE_SIZE = 400
 
-# Minimum stocks in a Basic Industry to be ranked as a leader
+# Minimum stocks in a Basic Industry to be ranked
 MIN_GROUP_STOCKS_LEADER = 6
 MIN_GROUP_STOCKS_SHOW = 4
 
 # Index tickers on Yahoo Finance
 INDICES = {
-    "Nifty MidSmallcap 400": "^CNXMID",   # Fallback proxy if direct ticker unavailable
+    "Nifty MidSmallcap 400": "^CNXMID",
     "Nifty Midcap 150": "NIFTYMIDCAP150.NS",
     "Nifty Smallcap 250": "NIFTYSMLCAP250.NS",
     "Nifty 50": "^NSEI",
 }
+
 
 # ==============================================================================
 # 1. LOAD DATABASE
@@ -56,6 +55,7 @@ def load_database(path: str) -> pd.DataFrame:
     df["Market Cap(Cr.)"] = pd.to_numeric(df["Market Cap(Cr.)"], errors="coerce")
     df = df.dropna(subset=["Stock Name", "Basic Industry"]).copy()
     df["Stock Name"] = df["Stock Name"].astype(str).str.strip()
+    df = df.drop_duplicates(subset=["Stock Name"]).copy()
     df["YF_Ticker"] = df["Stock Name"] + ".NS"
 
     if USE_MIDSMALL_SLICE:
@@ -65,34 +65,47 @@ def load_database(path: str) -> pd.DataFrame:
 
 
 # ==============================================================================
-# 2. FETCH OHLCV DATA
+# 2. FETCH OHLCV DATA (Batched for full NSE universe reliability)
 # ==============================================================================
-def fetch_ohlcv(tickers: list, period: str = "15mo"):
+def fetch_ohlcv(tickers: list, period: str = "15mo", batch_size: int = 200):
     print(f"Downloading daily Close, High & Volume for {len(tickers)} tickers...")
-    data = yf.download(
-        tickers,
-        period=period,
-        interval="1d",
-        auto_adjust=True,
-        progress=False,
-        threads=True,
-    )
-    if isinstance(data.columns, pd.MultiIndex):
-        closes = data["Close"]
-        highs = data["High"]
-        volumes = data["Volume"]
-    else:
-        closes = data[["Close"]]
-        closes.columns = tickers
-        highs = data[["High"]]
-        highs.columns = tickers
-        volumes = data[["Volume"]]
-        volumes.columns = tickers
+    all_closes, all_highs, all_volumes = [], [], []
 
-    # Drop completely empty columns and forward-fill minor holiday gaps
-    closes = closes.dropna(axis=1, how="all").ffill(limit=2)
-    highs = highs.reindex(columns=closes.columns).ffill(limit=2)
-    volumes = volumes.reindex(columns=closes.columns).fillna(0)
+    for i in range(0, len(tickers), batch_size):
+        batch = tickers[i : i + batch_size]
+        print(f"  Batch {i // batch_size + 1}/{(len(tickers) - 1) // batch_size + 1} ({len(batch)} tickers)...")
+        data = yf.download(
+            batch,
+            period=period,
+            interval="1d",
+            auto_adjust=True,
+            progress=False,
+            threads=True,
+        )
+        if data.empty:
+            continue
+        if isinstance(data.columns, pd.MultiIndex):
+            c = data["Close"]
+            h = data["High"]
+            v = data["Volume"]
+        else:
+            c = data[["Close"]].copy()
+            c.columns = batch
+            h = data[["High"]].copy()
+            h.columns = batch
+            v = data[["Volume"]].copy()
+            v.columns = batch
+
+        all_closes.append(c)
+        all_highs.append(h)
+        all_volumes.append(v)
+
+    closes = pd.concat(all_closes, axis=1)
+    closes = closes.loc[:, ~closes.columns.duplicated()].dropna(axis=1, how="all").ffill(limit=2)
+    highs = pd.concat(all_highs, axis=1)
+    highs = highs.loc[:, ~highs.columns.duplicated()].reindex(columns=closes.columns).ffill(limit=2)
+    volumes = pd.concat(all_volumes, axis=1)
+    volumes = volumes.loc[:, ~volumes.columns.duplicated()].reindex(columns=closes.columns).fillna(0)
     return closes, highs, volumes
 
 
@@ -105,7 +118,6 @@ def compute_index_metrics(idx_closes: pd.DataFrame, stock_closes: pd.DataFrame) 
         if ticker in idx_closes.columns and idx_closes[ticker].dropna().shape[0] >= 25:
             s = idx_closes[ticker].dropna()
         else:
-            # Equal-weighted normalized fallback from universe
             s = (stock_closes / stock_closes.iloc[0]).mean(axis=1) * 20000
         dma20 = s.rolling(20).mean()
         close = s.iloc[-1]
@@ -113,7 +125,6 @@ def compute_index_metrics(idx_closes: pd.DataFrame, stock_closes: pd.DataFrame) 
         gap = (close / d20 - 1) * 100
         week_ret = (close / s.iloc[-6] - 1) * 100 if len(s) >= 6 else 0.0
 
-        # Streak above/below 20-DMA
         above = s > dma20
         last_state = above.iloc[-1]
         streak = 0
@@ -131,8 +142,6 @@ def compute_index_metrics(idx_closes: pd.DataFrame, stock_closes: pd.DataFrame) 
             "Gap": gap,
             "Streak": streak_str,
             "Week": week_ret,
-            "Series": s,
-            "DMA20_Series": dma20,
         })
     return pd.DataFrame(rows)
 
@@ -146,13 +155,11 @@ def compute_breadth(closes: pd.DataFrame):
     above50 = (closes > dma50).mean(axis=1) * 100
     above200 = (closes > dma200).mean(axis=1) * 100
 
-    # Near 52-week high (within 5%) and near 52-week low (within 10%)
     high_52w = closes.rolling(252, min_periods=100).max()
     low_52w = closes.rolling(252, min_periods=100).min()
     near_high = int((closes.iloc[-1] >= high_52w.iloc[-1] * 0.95).sum())
     near_low = int((closes.iloc[-1] <= low_52w.iloc[-1] * 1.10).sum())
 
-    # Daily advancers / decliners for last 5 sessions
     daily_ret = closes.pct_change()
     last_10_above20 = above20.iloc[-10:]
     last_5_dates = closes.index[-5:]
@@ -166,13 +173,9 @@ def compute_breadth(closes: pd.DataFrame):
             "Above20": round(above20.loc[dt]),
         })
 
-    # Weekly advancers / decliners
     wk_ret = closes.iloc[-1] / closes.iloc[-6] - 1
-    wk_rose = int((wk_ret > 0).sum())
-    wk_fell = int((wk_ret < 0).sum())
-    wk_median = float(wk_ret.median() * 100)
-
     return {
+        "total_stocks": int(closes.iloc[-1].notna().sum()),
         "above20_now": round(above20.iloc[-1]),
         "above20_prev_wk": round(above20.iloc[-6]),
         "above50_now": round(above50.iloc[-1]),
@@ -181,9 +184,9 @@ def compute_breadth(closes: pd.DataFrame):
         "near_low": near_low,
         "last_10_above20": last_10_above20,
         "daily_table": daily_rows,
-        "wk_rose": wk_rose,
-        "wk_fell": wk_fell,
-        "wk_median": wk_median,
+        "wk_rose": int((wk_ret > 0).sum()),
+        "wk_fell": int((wk_ret < 0).sum()),
+        "wk_median": float(wk_ret.median() * 100),
     }
 
 
@@ -201,6 +204,37 @@ def compute_groups_and_themes(df: pd.DataFrame, closes: pd.DataFrame, highs: pd.
     above200_now = closes.iloc[-1] > dma200.iloc[-1]
 
     # ------------------------------------------------------------------
+    # EMA TREND REGIME (Leading / Mediocre / Lagging) — Date-wise & Latest
+    # ------------------------------------------------------------------
+    ema9 = closes.ewm(span=9, adjust=False).mean()
+    ema21 = closes.ewm(span=21, adjust=False).mean()
+    ema50 = closes.ewm(span=50, adjust=False).mean()
+
+    is_leading = (closes > ema21) & (ema9 > ema21) & (ema21 > ema50)
+    is_lagging = (closes < ema21) & (ema50 > ema21) & (ema21 > ema9)
+    is_mediocre = closes.notna() & (~is_leading) & (~is_lagging)
+
+    ema_daily_rows = []
+    for dt in reversed(closes.index[-10:]):
+        total_day = int(closes.loc[dt].notna().sum())
+        ld_c = int(is_leading.loc[dt].sum())
+        md_c = int(is_mediocre.loc[dt].sum())
+        lg_c = int(is_lagging.loc[dt].sum())
+        ema_daily_rows.append({
+            "Date": dt.strftime("%a %d %b %Y"),
+            "Leading": ld_c,
+            "Leading_Pct": round(ld_c / total_day * 100) if total_day else 0,
+            "Mediocre": md_c,
+            "Mediocre_Pct": round(md_c / total_day * 100) if total_day else 0,
+            "Lagging": lg_c,
+            "Lagging_Pct": round(lg_c / total_day * 100) if total_day else 0,
+        })
+
+    lead_now = is_leading.iloc[-1].fillna(False)
+    med_now = is_mediocre.iloc[-1].fillna(False)
+    lag_now = is_lagging.iloc[-1].fillna(False)
+
+    # ------------------------------------------------------------------
     # COMBINED WINNER FILTER (exact Chartink 3-branch OR logic)
     # ------------------------------------------------------------------
     mcap_map = df.set_index("YF_Ticker")["Market Cap(Cr.)"].reindex(closes.columns)
@@ -208,15 +242,12 @@ def compute_groups_and_themes(df: pd.DataFrame, closes: pd.DataFrame, highs: pd.
     vol_sma20 = volumes.rolling(20).mean().iloc[-1]
     turnover_ok = (close_now * vol_sma20) > 100_000_000
 
-    # Branch 1: Close / 22d ago Close > 1.2
     ratio_22d = (close_now / closes.iloc[-23]) if len(closes) >= 23 else pd.Series(0.0, index=closes.columns)
     cw_b1 = (ratio_22d > 1.2) & (mcap_map > 1000) & (mcap_map < 20000) & turnover_ok & above200_now
 
-    # Branch 2: Close / 66d ago Close >= 1.3 & Close >= 1
     ratio_66d = (close_now / closes.iloc[-67]) if len(closes) >= 67 else pd.Series(0.0, index=closes.columns)
     cw_b2 = (ratio_66d >= 1.3) & (close_now >= 1) & (mcap_map > 1000) & (mcap_map < 20000) & turnover_ok & above200_now
 
-    # Branch 3: Close > 1d ago Max(252, High) * 0.75 & Close > 50-DMA & 200-DMA
     prev_high_252 = (
         highs.iloc[:-1].rolling(252, min_periods=100).max().iloc[-1]
         if len(highs) > 1 else highs.iloc[-1]
@@ -228,7 +259,7 @@ def compute_groups_and_themes(df: pd.DataFrame, closes: pd.DataFrame, highs: pd.
     )
     cw_pass = (cw_b1 | cw_b2 | cw_b3).fillna(False)
 
-    # Simple 63-day (3M) RS percentile (1-99): Now, 5D ago, 10D ago
+    # 63-day (3M) RS percentile (1-99): Now, 5D ago, 10D ago
     ret_63d = (closes.iloc[-1] / closes.iloc[-64] - 1) * 100 if len(closes) >= 64 else wk_ret
     rs_now = ret_63d.rank(pct=True) * 99
     ret_63d_prev = (closes.iloc[-6] / closes.iloc[-69] - 1) * 100 if len(closes) >= 69 else prior_wk_ret
@@ -236,12 +267,10 @@ def compute_groups_and_themes(df: pd.DataFrame, closes: pd.DataFrame, highs: pd.
     ret_63d_10d = (closes.iloc[-11] / closes.iloc[-74] - 1) * 100 if len(closes) >= 74 else prior_wk_ret
     rs_10d = ret_63d_10d.rank(pct=True) * 99
 
-    # 5-day average volume vs 20-day average volume ratio per stock
     vol_5d = volumes.iloc[-5:].mean()
     vol_20d = volumes.iloc[-20:].mean().replace(0, np.nan)
     vol_ratio_series = (vol_5d / vol_20d).fillna(1.0)
 
-    # Daily group median returns for "Days of strength" (outperforming universe median)
     daily_ret = closes.pct_change()
     univ_med_daily = daily_ret.median(axis=1)
 
@@ -264,27 +293,36 @@ def compute_groups_and_themes(df: pd.DataFrame, closes: pd.DataFrame, highs: pd.
         g_rs_10d = float(rs_10d[tickers].median())
         g_vol_ratio = float(vol_ratio_series[tickers].median())
 
-        # Combined Winner group participation
         g_cw_count = int(cw_pass[tickers].sum())
         g_cw_pct = round(g_cw_count / len(tickers) * 100)
 
-        # Days of strength: group median daily return > universe median + 0.25%
+        g_lead_count = int(lead_now[tickers].sum())
+        g_lead_pct = round(g_lead_count / len(tickers) * 100)
+        g_med_count = int(med_now[tickers].sum())
+        g_med_pct = round(g_med_count / len(tickers) * 100)
+        g_lag_count = int(lag_now[tickers].sum())
+        g_lag_pct = round(g_lag_count / len(tickers) * 100)
+
         g_daily_med = daily_ret[tickers].median(axis=1)
         strong_days = g_daily_med > (univ_med_daily + 0.0025)
         dos_last20 = int(strong_days.iloc[-20:].sum())
         dos_prev20 = int(strong_days.iloc[-40:-20].sum())
 
-        # Rotation score: combines 5-day RS velocity, 20-DMA breadth thrust, and volume expansion
         rs_chg = round(g_rs - g_rs_prev)
         abv20_chg = round(g_abv20 - g_abv20_prev)
         rot_score = rs_chg + (0.5 * abv20_chg) + ((g_vol_ratio - 1.0) * 15.0)
 
-        # Build constituent stock details for clickable drawer
         stocks_list = []
         for t in tickers:
             sym = t.replace(".NS", "")
             rs_val = int(round(float(rs_now[t]))) if pd.notna(rs_now[t]) else 0
             wk_val = round(float(wk_ret[t]), 1) if pd.notna(wk_ret[t]) else 0.0
+            if bool(lead_now[t]):
+                ema_tier = "leading"
+            elif bool(lag_now[t]):
+                ema_tier = "lagging"
+            else:
+                ema_tier = "mediocre"
             stocks_list.append({
                 "symbol": sym,
                 "rs": rs_val,
@@ -292,6 +330,7 @@ def compute_groups_and_themes(df: pd.DataFrame, closes: pd.DataFrame, highs: pd.
                 "above20": bool(above20_now[t]) if pd.notna(above20_now[t]) else False,
                 "above50": bool(above50_now[t]) if pd.notna(above50_now[t]) else False,
                 "cw": bool(cw_pass[t]),
+                "ema": ema_tier,
             })
         stocks_list.sort(key=lambda x: (-x["rs"], -x["wk"]))
         group_stocks_map[ind] = stocks_list
@@ -314,6 +353,12 @@ def compute_groups_and_themes(df: pd.DataFrame, closes: pd.DataFrame, highs: pd.
             "DOS_Prev20": dos_prev20,
             "CW_Count": g_cw_count,
             "CW_Pct": g_cw_pct,
+            "Lead_Count": g_lead_count,
+            "Lead_Pct": g_lead_pct,
+            "Med_Count": g_med_count,
+            "Med_Pct": g_med_pct,
+            "Lag_Count": g_lag_count,
+            "Lag_Pct": g_lag_pct,
             "Stocks": len(tickers),
             "Tickers": tickers,
         })
@@ -323,25 +368,43 @@ def compute_groups_and_themes(df: pd.DataFrame, closes: pd.DataFrame, highs: pd.
     gdf["Rank_Prev"] = (gdf["Median_RS"] - gdf["RS_Chg"]).rank(ascending=False, method="min").astype(int)
     gdf = gdf.sort_values("Week", ascending=False).reset_index(drop=True)
 
-    # Combined Winner groups ranked by participation count, then % participation, then Median RS
     cw_df = (
         gdf[gdf["CW_Count"] > 0]
         .sort_values(["CW_Count", "CW_Pct", "Median_RS"], ascending=[False, False, False])
         .reset_index(drop=True)
     )
 
-    # Rotation Radar: All groups partitioned cleanly into Rotating IN (>= 0) vs Rotating OUT (< 0)
+    ema_tabs = {
+        "daily": ema_daily_rows,
+        "lead_total": int(lead_now.sum()),
+        "med_total": int(med_now.sum()),
+        "lag_total": int(lag_now.sum()),
+        "lead_df": (
+            gdf[gdf["Lead_Count"] > 0]
+            .sort_values(["Lead_Count", "Lead_Pct", "Median_RS"], ascending=[False, False, False])
+            .reset_index(drop=True)
+        ),
+        "med_df": (
+            gdf[gdf["Med_Count"] > 0]
+            .sort_values(["Med_Count", "Med_Pct", "Median_RS"], ascending=[False, False, False])
+            .reset_index(drop=True)
+        ),
+        "lag_df": (
+            gdf[gdf["Lag_Count"] > 0]
+            .sort_values(["Lag_Count", "Lag_Pct", "Median_RS"], ascending=[False, False, False])
+            .reset_index(drop=True)
+        ),
+    }
+
     rot_in = gdf[gdf["Rot_Score"] >= 0].sort_values(["Rot_Score", "RS_Chg"], ascending=[False, False])
     rot_out = gdf[gdf["Rot_Score"] < 0].sort_values(["Rot_Score", "RS_Chg"], ascending=[True, True])
 
-    # Strong themes: showing strength on more days in last 20 than prior 20
     strong_themes = (
         gdf[(gdf["DOS_Last20"] > gdf["DOS_Prev20"]) & (gdf["DOS_Last20"] >= 5)]
         .sort_values(["DOS_Last20", "Median_RS"], ascending=False)
         .head(6)
     )
 
-    # Top 3 leader groups (with >= MIN_GROUP_STOCKS_LEADER) and their top 5 movers
     leaders = gdf[gdf["Stocks"] >= MIN_GROUP_STOCKS_LEADER].head(3)
     top_movers = []
     for _, row in leaders.iterrows():
@@ -350,7 +413,7 @@ def compute_groups_and_themes(df: pd.DataFrame, closes: pd.DataFrame, highs: pd.
         sub = sub.sort_values("Week", ascending=False).head(5)
         top_movers.append((row["Theme"], sub))
 
-    return gdf, strong_themes, top_movers, group_stocks_map, rot_in, rot_out, cw_df
+    return gdf, strong_themes, top_movers, group_stocks_map, rot_in, rot_out, cw_df, ema_tabs
 
 
 # ==============================================================================
@@ -362,11 +425,31 @@ def fmt_pct(v):
     return f'<span class="{cls}">{sign}{v:.1f}%</span>'
 
 
-def render_html(idx_df, breadth, gdf, strong_themes, top_movers, group_stocks_map, rot_in, rot_out, cw_df, as_of_date):
+def build_ema_group_rows(df_tab, count_col, pct_col, prefix, filter_key, bar_color, count_cls):
+    if len(df_tab) == 0:
+        return '<tr><td colspan="7" class="muted">No groups currently have stocks in this EMA regime.</td></tr>'
+    rows_html = ""
+    for i, r in df_tab.iterrows():
+        row_id = f"{prefix}-drawer-{i}"
+        theme_attr = html_mod.escape(r["Theme"], quote=True)
+        rows_html += f"""
+        <tr class="clickable-row" data-theme="{theme_attr}" onclick="toggleDrawer('{row_id}', this.dataset.theme, '{filter_key}')">
+            <td class="muted">{i+1}</td>
+            <td><span class="chevron" id="chev-{row_id}">&#9656;</span> <b>{html_mod.escape(r['Theme'])}</b></td>
+            <td><b class="{count_cls}">{r[count_col]}</b> <span class="muted">/ {r['Stocks']}</span></td>
+            <td><div class="mini-bar-wrap"><div class="mini-bar" style="width:{r[pct_col]}%; background:{bar_color};"></div></div></td>
+            <td class="right">{r[pct_col]}%</td>
+            <td>{fmt_pct(r['Week'])}</td>
+            <td class="right">{r['Median_RS']}</td>
+        </tr>
+        <tr id="{row_id}" class="drawer-row no-print" style="display:none;"><td colspan="7" class="drawer-cell"></td></tr>"""
+    return rows_html
+
+
+def render_html(idx_df, breadth, gdf, strong_themes, top_movers, group_stocks_map, rot_in, rot_out, cw_df, ema_tabs, as_of_date):
     ms_row = idx_df.iloc[0]
     best_grp = gdf[gdf["Stocks"] >= MIN_GROUP_STOCKS_LEADER].iloc[0]
 
-    # Rotation Radar rows (Top 10 visible by default, rest revealed via Show More)
     rot_in_rows = ""
     for idx, (_, r) in enumerate(rot_in.iterrows()):
         row_id = f"rot-in-drawer-{idx}"
@@ -382,9 +465,7 @@ def render_html(idx_df, breadth, gdf, strong_themes, top_movers, group_stocks_ma
             <td class="{'pos' if r['Above20_Chg']>=0 else 'neg'}">{r['Above20_Chg']:+d}%</td>
             <td class="right muted">{r['Vol_Ratio']:.2f}x</td>
         </tr>
-        <tr id="{row_id}" class="drawer-row no-print{drawer_extra_cls}" style="display:none;">
-            <td colspan="5" class="drawer-cell"></td>
-        </tr>"""
+        <tr id="{row_id}" class="drawer-row no-print{drawer_extra_cls}" style="display:none;"><td colspan="5" class="drawer-cell"></td></tr>"""
 
     rot_out_rows = ""
     for idx, (_, r) in enumerate(rot_out.iterrows()):
@@ -401,20 +482,30 @@ def render_html(idx_df, breadth, gdf, strong_themes, top_movers, group_stocks_ma
             <td class="{'pos' if r['Above20_Chg']>=0 else 'neg'}">{r['Above20_Chg']:+d}%</td>
             <td class="right muted">{r['Vol_Ratio']:.2f}x</td>
         </tr>
-        <tr id="{row_id}" class="drawer-row no-print{drawer_extra_cls}" style="display:none;">
-            <td colspan="5" class="drawer-cell"></td>
-        </tr>"""
+        <tr id="{row_id}" class="drawer-row no-print{drawer_extra_cls}" style="display:none;"><td colspan="5" class="drawer-cell"></td></tr>"""
 
     extra_count = max(0, len(rot_in) - 10) + max(0, len(rot_out) - 10)
     more_label = f"Show More (+{extra_count} Groups) &#9662;"
     rot_more_btn = (
-        f'<div class="rot-more-wrap no-print">'
-        f'<button class="rot-more-btn" data-expanded="false" data-more-label="{more_label}" '
-        f'onclick="toggleRotationMore(this)">{more_label}</button></div>'
+        f'<div class="rot-more-wrap no-print"><button class="rot-more-btn" data-expanded="false" '
+        f'data-more-label="{more_label}" onclick="toggleRotationMore(this)">{more_label}</button></div>'
         if extra_count > 0 else ""
     )
 
-    # Combined Winner rows (clickable, opens pre-filtered to 'cw')
+    ema_daily_html = ""
+    for r in ema_tabs["daily"]:
+        ema_daily_html += f"""
+        <tr>
+            <td><b>{r['Date']}</b></td>
+            <td class="pos">{r['Leading']} <span class="muted small">({r['Leading_Pct']}%)</span></td>
+            <td class="warn">{r['Mediocre']} <span class="muted small">({r['Mediocre_Pct']}%)</span></td>
+            <td class="neg">{r['Lagging']} <span class="muted small">({r['Lagging_Pct']}%)</span></td>
+        </tr>"""
+
+    ema_lead_rows = build_ema_group_rows(ema_tabs["lead_df"], "Lead_Count", "Lead_Pct", "ema-lead", "leading", "#22c55e", "pos")
+    ema_med_rows = build_ema_group_rows(ema_tabs["med_df"], "Med_Count", "Med_Pct", "ema-med", "mediocre", "#f59e0b", "warn")
+    ema_lag_rows = build_ema_group_rows(ema_tabs["lag_df"], "Lag_Count", "Lag_Pct", "ema-lag", "lagging", "#ef4444", "neg")
+
     cw_rows = ""
     if len(cw_df) == 0:
         cw_rows = '<tr><td colspan="7" class="muted">No stocks currently pass the Combined Winner filter.</td></tr>'
@@ -427,20 +518,13 @@ def render_html(idx_df, breadth, gdf, strong_themes, top_movers, group_stocks_ma
                 <td class="muted">{i+1}</td>
                 <td><span class="chevron" id="chev-{row_id}">&#9656;</span> <b>{html_mod.escape(r['Theme'])}</b></td>
                 <td><b class="pos">{r['CW_Count']}</b> <span class="muted">/ {r['Stocks']}</span></td>
-                <td>
-                    <div class="mini-bar-wrap">
-                        <div class="mini-bar" style="width:{r['CW_Pct']}%;"></div>
-                    </div>
-                </td>
+                <td><div class="mini-bar-wrap"><div class="mini-bar" style="width:{r['CW_Pct']}%;"></div></div></td>
                 <td class="right">{r['CW_Pct']}%</td>
                 <td>{fmt_pct(r['Week'])}</td>
                 <td class="right">{r['Median_RS']}</td>
             </tr>
-            <tr id="{row_id}" class="drawer-row no-print" style="display:none;">
-                <td colspan="7" class="drawer-cell"></td>
-            </tr>"""
+            <tr id="{row_id}" class="drawer-row no-print" style="display:none;"><td colspan="7" class="drawer-cell"></td></tr>"""
 
-    # Strong themes rows (clickable)
     st_rows = ""
     for idx, (_, r) in enumerate(strong_themes.iterrows()):
         row_id = f"st-drawer-{idx}"
@@ -453,46 +537,26 @@ def render_html(idx_df, breadth, gdf, strong_themes, top_movers, group_stocks_ma
             <td>{r['Above50']}% <span class="{'pos' if r['Above50_Chg']>=0 else 'neg'}">{r['Above50_Chg']:+d}</span></td>
             <td>{r['Median_RS']} <span class="{'pos' if r['RS_Chg']>=0 else 'neg'}">{r['RS_Chg']:+d}</span></td>
         </tr>
-        <tr id="{row_id}" class="drawer-row no-print" style="display:none;">
-            <td colspan="5" class="drawer-cell"></td>
-        </tr>"""
+        <tr id="{row_id}" class="drawer-row no-print" style="display:none;"><td colspan="5" class="drawer-cell"></td></tr>"""
 
-    # Index table rows
-    idx_rows = ""
-    for _, r in idx_df.iterrows():
-        idx_rows += f"""
-        <tr>
-            <td><b>{r['Index']}</b></td>
-            <td>{r['Close']:,.2f}</td>
-            <td>{r['DMA20']:,.2f}</td>
-            <td>{fmt_pct(r['Gap'])}</td>
-            <td class="muted">{r['Streak']}</td>
-            <td>{fmt_pct(r['Week'])}</td>
-        </tr>"""
+    idx_rows = "".join(
+        f"<tr><td><b>{r['Index']}</b></td><td>{r['Close']:,.2f}</td><td>{r['DMA20']:,.2f}</td>"
+        f"<td>{fmt_pct(r['Gap'])}</td><td class='muted'>{r['Streak']}</td><td>{fmt_pct(r['Week'])}</td></tr>"
+        for _, r in idx_df.iterrows()
+    )
 
-    # Breadth 10-day bars
-    bars_html = ""
-    for dt, val in breadth["last_10_above20"].items():
-        h = max(4, int(val * 1.4))
-        bars_html += f"""
-        <div class="bar-col">
-            <div class="bar-val">{round(val)}</div>
-            <div class="bar-fill" style="height:{h}px;"></div>
-            <div class="bar-lbl">{dt.strftime('%d %b')}</div>
-        </div>"""
+    bars_html = "".join(
+        f"<div class='bar-col'><div class='bar-val'>{round(val)}</div>"
+        f"<div class='bar-fill' style='height:{max(4, int(val * 1.4))}px;'></div>"
+        f"<div class='bar-lbl'>{dt.strftime('%d %b')}</div></div>"
+        for dt, val in breadth["last_10_above20"].items()
+    )
 
-    # Breadth daily table
-    daily_html = ""
-    for r in breadth["daily_table"]:
-        daily_html += f"""
-        <tr>
-            <td>{r['Date']}</td>
-            <td class="pos">{r['Rose']}</td>
-            <td class="neg">{r['Fell']}</td>
-            <td>{r['Above20']}%</td>
-        </tr>"""
+    daily_html = "".join(
+        f"<tr><td>{r['Date']}</td><td class='pos'>{r['Rose']}</td><td class='neg'>{r['Fell']}</td><td>{r['Above20']}%</td></tr>"
+        for r in breadth["daily_table"]
+    )
 
-    # Groups by weekly move (clickable)
     grp_rows = ""
     for i, r in gdf.iterrows():
         row_id = f"grp-drawer-{i}"
@@ -503,34 +567,22 @@ def render_html(idx_df, breadth, gdf, strong_themes, top_movers, group_stocks_ma
             <td><span class="chevron" id="chev-{row_id}">&#9656;</span> <b>{html_mod.escape(r['Theme'])}</b></td>
             <td>{fmt_pct(r['Week'])}</td>
             <td>{fmt_pct(r['Prior'])}</td>
-            <td>
-                <div class="mini-bar-wrap">
-                    <div class="mini-bar" style="width:{r['Above20']}%;"></div>
-                </div>
-            </td>
+            <td><div class="mini-bar-wrap"><div class="mini-bar" style="width:{r['Above20']}%;"></div></div></td>
             <td class="right">{r['Above20']}%</td>
             <td class="right muted">{r['Stocks']}</td>
         </tr>
-        <tr id="{row_id}" class="drawer-row no-print" style="display:none;">
-            <td colspan="7" class="drawer-cell"></td>
-        </tr>"""
+        <tr id="{row_id}" class="drawer-row no-print" style="display:none;"><td colspan="7" class="drawer-cell"></td></tr>"""
 
-    # Top 3 groups movers cards
     movers_cards = ""
     for theme, sub in top_movers:
-        items = ""
-        for _, s in sub.iterrows():
-            mcap = f"{s['Market Cap(Cr.)']:,.0f} Cr" if pd.notna(s["Market Cap(Cr.)"]) else "-"
-            items += f"""
-            <div class="mover-row">
-                <div><b>{s['Stock Name']}</b><div class="muted small">{str(s['Company Name'])[:26]}</div></div>
-                <div class="right">{fmt_pct(s['Week'])} <span class="muted small">{mcap}</span></div>
-            </div>"""
-        movers_cards += f"""
-        <div class="card">
-            <div class="card-title">{theme.upper()}: TOP MOVERS</div>
-            {items}
-        </div>"""
+        items = "".join(
+            f"<div class='mover-row'><div><b>{s['Stock Name']}</b>"
+            f"<div class='muted small'>{str(s['Company Name'])[:26]}</div></div>"
+            f"<div class='right'>{fmt_pct(s['Week'])} "
+            f"<span class='muted small'>{f'{s[\"Market Cap(Cr.)\"]:,.0f} Cr' if pd.notna(s['Market Cap(Cr.)']) else '-'}</span></div></div>"
+            for _, s in sub.iterrows()
+        )
+        movers_cards += f"<div class='card'><div class='card-title'>{theme.upper()}: TOP MOVERS</div>{items}</div>"
 
     group_stocks_json = json.dumps(group_stocks_map)
 
@@ -553,6 +605,7 @@ def render_html(idx_df, breadth, gdf, strong_themes, top_movers, group_stocks_ma
   .card-title {{ font-size:11px; letter-spacing:1.1px; color:#9ca3af; text-transform:uppercase; margin-bottom:8px; }}
   .kpi {{ font-size:20px; font-weight:700; color:#fff; }}
   .pos {{ color:#22c55e; font-weight:600; }}
+  .warn {{ color:#f59e0b; font-weight:600; }}
   .neg {{ color:#ef4444; font-weight:600; }}
   .neu {{ color:#9ca3af; }}
   .muted {{ color:#9ca3af; }}
@@ -576,10 +629,14 @@ def render_html(idx_df, breadth, gdf, strong_themes, top_movers, group_stocks_ma
   .rot-badge-in {{ display:inline-block; font-size:10px; font-weight:700; padding:2px 7px; border-radius:4px; background:rgba(34,197,94,0.15); color:#22c55e; letter-spacing:0.6px; margin-bottom:4px; }}
   .rot-badge-out {{ display:inline-block; font-size:10px; font-weight:700; padding:2px 7px; border-radius:4px; background:rgba(239,68,68,0.15); color:#ef4444; letter-spacing:0.6px; margin-bottom:4px; }}
   .rot-more-wrap {{ text-align:center; margin-top:14px; padding-top:10px; border-top:1px solid #1b1e26; }}
-  .rot-more-btn {{ background:#161922; color:#e5e7eb; border:1px solid #2d3340; border-radius:6px; padding:7px 18px; font-size:12px; font-weight:600; cursor:pointer; transition:all 0.15s ease; }}
+  .rot-more-btn {{ background:#161922; color:#e5e7eb; border:1px solid #2d3340; border-radius:6px; padding:7px 18px; font-size:12px; font-weight:600; cursor:pointer; }}
   .rot-more-btn:hover {{ background:#1f2430; border-color:#22c55e; color:#22c55e; }}
-
-  /* Clickable rows & expandable stock drawer */
+  .ema-tabs {{ display:flex; flex-wrap:wrap; gap:8px; margin:18px 0 6px; padding-top:14px; border-top:1px solid #222630; }}
+  .ema-tab-btn {{ background:#161922; color:#9ca3af; border:1px solid #262b36; border-radius:6px; padding:7px 14px; font-size:12px; font-weight:700; cursor:pointer; }}
+  .ema-tab-btn:hover {{ background:#1f2430; color:#e5e7eb; }}
+  .ema-tab-btn.active-lead {{ background:rgba(34,197,94,0.16); color:#22c55e; border-color:rgba(34,197,94,0.5); }}
+  .ema-tab-btn.active-med {{ background:rgba(245,158,11,0.16); color:#f59e0b; border-color:rgba(245,158,11,0.5); }}
+  .ema-tab-btn.active-lag {{ background:rgba(239,68,68,0.16); color:#ef4444; border-color:rgba(239,68,68,0.5); }}
   .clickable-row {{ cursor:pointer; transition:background 0.12s ease; }}
   .clickable-row:hover {{ background:rgba(255,255,255,0.04); }}
   .chevron {{ display:inline-block; width:12px; color:#6b7280; transition:transform 0.15s ease; }}
@@ -599,8 +656,9 @@ def render_html(idx_df, breadth, gdf, strong_themes, top_movers, group_stocks_ma
   .pill-sym {{ font-weight:700; color:#f9fafb; }}
   .pill-rs {{ font-size:11px; padding:1px 5px; border-radius:4px; background:rgba(56,189,248,0.14); color:#38bdf8; font-weight:600; }}
   .pill-tag {{ font-size:10px; padding:1px 4px; border-radius:3px; background:rgba(34,197,94,0.16); color:#22c55e; }}
+  .pill-tag.warn {{ background:rgba(245,158,11,0.16); color:#f59e0b; }}
+  .pill-tag.lag {{ background:rgba(239,68,68,0.16); color:#ef4444; }}
   .pill-tag.off {{ background:rgba(156,163,175,0.12); color:#6b7280; }}
-
   @page {{ size: A4; margin: 10mm; }}
   @media print {{
     body {{ -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; background:#0b0c0e !important; padding:0; }}
@@ -612,13 +670,13 @@ def render_html(idx_df, breadth, gdf, strong_themes, top_movers, group_stocks_ma
 <body>
 <div class="container">
   <div class="top-bar">
-    <div class="kicker">WEEKLY MARKET REPORT &middot; AS OF {as_of_date} &middot; INDIAN EQUITIES</div>
+    <div class="kicker">WEEKLY MARKET REPORT &middot; AS OF {as_of_date} &middot; ALL NSE STOCKS ({breadth['total_stocks']:,})</div>
     <a href="MARKET_REPORT.pdf" download="MARKET_REPORT.pdf" class="pdf-btn no-print">Download PDF</a>
   </div>
-  <h1>MidSmall 400 {'above' if ms_row['Gap']>=0 else 'below'} 20-DMA, breadth at {breadth['above20_now']}%</h1>
+  <h1>MidSmall 400 {'above' if ms_row['Gap']>=0 else 'below'} 20-DMA, NSE breadth at {breadth['above20_now']}%</h1>
   <div class="sub">
     Nifty MidSmallcap 400 moved {ms_row['Week']:+.2f}% on the week and finished {abs(ms_row['Gap']):.1f}%
-    {'above' if ms_row['Gap']>=0 else 'below'} its 20-DMA. {breadth['above20_now']}% of universe stocks are above their 20-DMA
+    {'above' if ms_row['Gap']>=0 else 'below'} its 20-DMA. {breadth['above20_now']}% of all {breadth['total_stocks']:,} NSE stocks are above their 20-DMA
     (vs {breadth['above20_prev_wk']}% a week ago). {best_grp['Theme']} led groups with 6+ stocks ({best_grp['Week']:+.1f}%).
   </div>
 
@@ -629,7 +687,7 @@ def render_html(idx_df, breadth, gdf, strong_themes, top_movers, group_stocks_ma
       <div class="muted small">{best_grp['Week']:+.1f}% median week &middot; {best_grp['Above20']}% above 20-DMA</div>
     </div>
     <div class="card">
-      <div class="card-title">BREADTH</div>
+      <div class="card-title">ALL NSE BREADTH</div>
       <div class="kpi">{breadth['above20_now']}% above 20-DMA</div>
       <div class="muted small">Prior week {breadth['above20_prev_wk']}% &middot; {breadth['wk_rose']} rose, {breadth['wk_fell']} fell</div>
     </div>
@@ -660,6 +718,47 @@ def render_html(idx_df, breadth, gdf, strong_themes, top_movers, group_stocks_ma
       </div>
     </div>
     {rot_more_btn}
+  </div>
+
+  <div class="card">
+    <h2>EMA Trend Regime (Date-Wise &amp; Group Participation)</h2>
+    <div class="muted small">Daily scan of all NSE stocks by 9 / 21 / 50 EMA stack &amp; 21 EMA price confirmation &middot; Select a tab below to inspect group participation</div>
+    <table>
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Leading (Close &gt; 21 &amp; 9&gt;21&gt;50 EMA)</th>
+          <th>Mediocre (Everything Else)</th>
+          <th>Lagging (Close &lt; 21 &amp; 50&gt;21&gt;9 EMA)</th>
+        </tr>
+      </thead>
+      <tbody>{ema_daily_html}</tbody>
+    </table>
+
+    <div class="ema-tabs no-print">
+      <button id="ema-btn-leading" class="ema-tab-btn active-lead" onclick="switchEmaTab('leading')">Leading ({ema_tabs['lead_total']})</button>
+      <button id="ema-btn-mediocre" class="ema-tab-btn" onclick="switchEmaTab('mediocre')">Mediocre ({ema_tabs['med_total']})</button>
+      <button id="ema-btn-lagging" class="ema-tab-btn" onclick="switchEmaTab('lagging')">Lagging ({ema_tabs['lag_total']})</button>
+    </div>
+
+    <div id="ema-panel-leading" class="ema-panel">
+      <table>
+        <thead><tr><th>#</th><th>Theme</th><th>Leading</th><th>Participation</th><th class="right">%</th><th>Week</th><th class="right">Med RS</th></tr></thead>
+        <tbody>{ema_lead_rows}</tbody>
+      </table>
+    </div>
+    <div id="ema-panel-mediocre" class="ema-panel" style="display:none;">
+      <table>
+        <thead><tr><th>#</th><th>Theme</th><th>Mediocre</th><th>Participation</th><th class="right">%</th><th>Week</th><th class="right">Med RS</th></tr></thead>
+        <tbody>{ema_med_rows}</tbody>
+      </table>
+    </div>
+    <div id="ema-panel-lagging" class="ema-panel" style="display:none;">
+      <table>
+        <thead><tr><th>#</th><th>Theme</th><th>Lagging</th><th>Participation</th><th class="right">%</th><th>Week</th><th class="right">Med RS</th></tr></thead>
+        <tbody>{ema_lag_rows}</tbody>
+      </table>
+    </div>
   </div>
 
   <div class="card">
@@ -706,7 +805,7 @@ def render_html(idx_df, breadth, gdf, strong_themes, top_movers, group_stocks_ma
 
   <div class="card">
     <h2>Groups by weekly move</h2>
-    <div class="muted small">Median weekly move of universe stocks in each Basic Industry &middot; Click any group to see which stocks fit the filter</div>
+    <div class="muted small">Median weekly move of all NSE stocks in each Basic Industry &middot; Click any group to see which stocks fit the filter</div>
     <table>
       <thead><tr><th>#</th><th>Theme</th><th>Week</th><th>Prior</th><th>Above 20-DMA</th><th class="right">%</th><th class="right">Stocks</th></tr></thead>
       <tbody>{grp_rows}</tbody>
@@ -728,18 +827,28 @@ def render_html(idx_df, breadth, gdf, strong_themes, top_movers, group_stocks_ma
 <script>
 const GROUP_STOCKS = {group_stocks_json};
 
+function switchEmaTab(tab) {{
+  ['leading', 'mediocre', 'lagging'].forEach(t => {{
+    const panel = document.getElementById('ema-panel-' + t);
+    const btn = document.getElementById('ema-btn-' + t);
+    if (panel) panel.style.display = (t === tab) ? 'block' : 'none';
+    if (btn) btn.className = 'ema-tab-btn';
+  }});
+  const activeBtn = document.getElementById('ema-btn-' + tab);
+  if (activeBtn) {{
+    const cls = tab === 'leading' ? 'active-lead' : (tab === 'mediocre' ? 'active-med' : 'active-lag');
+    activeBtn.classList.add(cls);
+  }}
+}}
+
 function toggleRotationMore(btn) {{
   const expanded = btn.dataset.expanded === 'true';
   document.querySelectorAll('.rot-extra-row').forEach(tr => {{
     tr.style.display = expanded ? 'none' : '';
   }});
   if (expanded) {{
-    document.querySelectorAll('.rot-extra-drawer').forEach(tr => {{
-      tr.style.display = 'none';
-    }});
-    document.querySelectorAll('.rot-extra-row .chevron').forEach(ch => {{
-      ch.classList.remove('open');
-    }});
+    document.querySelectorAll('.rot-extra-drawer').forEach(tr => {{ tr.style.display = 'none'; }});
+    document.querySelectorAll('.rot-extra-row .chevron').forEach(ch => {{ ch.classList.remove('open'); }});
   }}
   btn.dataset.expanded = expanded ? 'false' : 'true';
   btn.innerHTML = expanded ? btn.dataset.moreLabel : 'Show Less &#9652;';
@@ -749,14 +858,12 @@ function toggleDrawer(rowId, themeName, defaultFilter) {{
   const row = document.getElementById(rowId);
   const chev = document.getElementById('chev-' + rowId);
   if (!row) return;
-
   const isOpen = row.style.display !== 'none';
   if (isOpen) {{
     row.style.display = 'none';
     if (chev) chev.classList.remove('open');
     return;
   }}
-
   row.dataset.theme = themeName;
   row.style.display = 'table-row';
   if (chev) chev.classList.add('open');
@@ -770,6 +877,9 @@ function renderDrawer(rowId, filterMode) {{
   const stocks = GROUP_STOCKS[themeName] || [];
 
   const filtered = stocks.filter(s => {{
+    if (filterMode === 'leading') return s.ema === 'leading';
+    if (filterMode === 'mediocre') return s.ema === 'mediocre';
+    if (filterMode === 'lagging') return s.ema === 'lagging';
     if (filterMode === 'cw') return s.cw;
     if (filterMode === 'above20') return s.above20;
     if (filterMode === 'above50') return s.above50;
@@ -778,28 +888,34 @@ function renderDrawer(rowId, filterMode) {{
   }});
 
   const labelMap = {{
+    leading: 'Leading (Close > 21 & 9>21>50 EMA)',
+    mediocre: 'Mediocre (Everything Else)',
+    lagging: 'Lagging (Close < 21 & 50>21>9 EMA)',
     cw: 'Combined Winner',
     above20: 'above 20-DMA',
     above50: 'above 50-DMA',
     rs80: 'with RS >= 80',
-    all: 'all universe stocks'
+    all: 'all NSE stocks'
   }};
 
   const pillsHtml = filtered.length
     ? filtered.map(s => {{
         const wkCls = s.wk >= 0 ? 'pos' : 'neg';
         const wkStr = (s.wk >= 0 ? '+' : '') + s.wk.toFixed(1) + '%';
-        const passCls = (s.cw || (s.above20 && s.rs >= 70)) ? 'pass' : '';
+        const passCls = (s.ema === 'leading' || s.cw || (s.above20 && s.rs >= 70)) ? 'pass' : '';
+        const emaBadge = s.ema === 'leading'
+          ? '<span class="pill-tag">LEAD</span>'
+          : (s.ema === 'lagging' ? '<span class="pill-tag lag">LAG</span>' : '<span class="pill-tag warn">MED</span>');
         return `
           <div class="stock-pill ${{passCls}}">
             <span class="pill-sym">${{s.symbol}}</span>
             <span class="pill-rs">RS ${{s.rs}}</span>
             <span class="${{wkCls}}">${{wkStr}}</span>
+            ${{emaBadge}}
             <span class="pill-tag ${{s.cw ? '' : 'off'}}">CW</span>
             <span class="pill-tag ${{s.above20 ? '' : 'off'}}">20D</span>
             <span class="pill-tag ${{s.above50 ? '' : 'off'}}">50D</span>
-          </div>
-        `;
+          </div>`;
       }}).join('')
     : '<span class="muted small">No stocks in this group match the selected filter.</span>';
 
@@ -814,6 +930,9 @@ function renderDrawer(rowId, filterMode) {{
         <strong>${{filtered.length}}</strong> of ${{stocks.length}} stocks in <b>${{themeName}}</b> (${{labelMap[filterMode]}})
       </div>
       <div class="drawer-controls">
+        <button class="filter-btn ${{filterMode === 'leading' ? 'active' : ''}}" onclick="event.stopPropagation(); renderDrawer('${{rowId}}', 'leading')">Leading</button>
+        <button class="filter-btn ${{filterMode === 'mediocre' ? 'active' : ''}}" onclick="event.stopPropagation(); renderDrawer('${{rowId}}', 'mediocre')">Mediocre</button>
+        <button class="filter-btn ${{filterMode === 'lagging' ? 'active' : ''}}" onclick="event.stopPropagation(); renderDrawer('${{rowId}}', 'lagging')">Lagging</button>
         <button class="filter-btn ${{filterMode === 'cw' ? 'active' : ''}}" onclick="event.stopPropagation(); renderDrawer('${{rowId}}', 'cw')">Combined Winner</button>
         <button class="filter-btn ${{filterMode === 'above20' ? 'active' : ''}}" onclick="event.stopPropagation(); renderDrawer('${{rowId}}', 'above20')">Above 20-DMA</button>
         <button class="filter-btn ${{filterMode === 'above50' ? 'active' : ''}}" onclick="event.stopPropagation(); renderDrawer('${{rowId}}', 'above50')">Above 50-DMA</button>
@@ -822,8 +941,7 @@ function renderDrawer(rowId, filterMode) {{
         <button class="copy-btn" onclick="event.stopPropagation(); copyTV(this, '${{rowId}}')">Copy TV</button>
       </div>
     </div>
-    <div class="pill-grid">${{pillsHtml}}</div>
-  `;
+    <div class="pill-grid">${{pillsHtml}}</div>`;
 }}
 
 function copyTV(btn, rowId) {{
@@ -885,10 +1003,10 @@ def main():
     as_of_date = stock_closes.index[-1].strftime("%d %b %Y").upper()
     idx_df = compute_index_metrics(idx_closes, stock_closes)
     breadth = compute_breadth(stock_closes)
-    gdf, strong_themes, top_movers, group_stocks_map, rot_in, rot_out, cw_df = compute_groups_and_themes(
+    gdf, strong_themes, top_movers, group_stocks_map, rot_in, rot_out, cw_df, ema_tabs = compute_groups_and_themes(
         df, stock_closes, stock_highs, stock_volumes
     )
-    render_html(idx_df, breadth, gdf, strong_themes, top_movers, group_stocks_map, rot_in, rot_out, cw_df, as_of_date)
+    render_html(idx_df, breadth, gdf, strong_themes, top_movers, group_stocks_map, rot_in, rot_out, cw_df, ema_tabs, as_of_date)
 
 
 if __name__ == "__main__":
