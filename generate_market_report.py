@@ -59,7 +59,6 @@ def load_database(path: str) -> pd.DataFrame:
     df["Stock Name"] = df["Stock Name"].astype(str).str.strip()
     df = df.drop_duplicates(subset=["Stock Name"]).copy()
 
-    # Exclude microcaps below ₹1,000 Cr
     if MIN_MARKET_CAP_CR:
         df = df[df["Market Cap(Cr.)"] >= MIN_MARKET_CAP_CR].copy()
 
@@ -242,7 +241,7 @@ def compute_groups_and_themes(df: pd.DataFrame, closes: pd.DataFrame, highs: pd.
     lag_now = is_lagging.iloc[-1].fillna(False)
 
     # ------------------------------------------------------------------
-    # COMBINED WINNER FILTER (exact Chartink 3-branch OR logic)
+    # COMBINED WINNER FILTER (MCap 1,000 - 20,000 Cr, 3-branch OR logic)
     # ------------------------------------------------------------------
     mcap_map = df.set_index("YF_Ticker")["Market Cap(Cr.)"].reindex(closes.columns)
     close_now = closes.iloc[-1]
@@ -280,6 +279,9 @@ def compute_groups_and_themes(df: pd.DataFrame, closes: pd.DataFrame, highs: pd.
 
     daily_ret = closes.pct_change()
     univ_med_daily = daily_ret.median(axis=1)
+
+    # Last 65 trading days of closes for live interactive N-day % momentum filter
+    recent_closes = closes.iloc[-65:]
 
     group_rows = []
     group_stocks_map = {}
@@ -324,6 +326,8 @@ def compute_groups_and_themes(df: pd.DataFrame, closes: pd.DataFrame, highs: pd.
             sym = t.replace(".NS", "")
             rs_val = int(round(float(rs_now[t]))) if pd.notna(rs_now[t]) else 0
             wk_val = round(float(wk_ret[t]), 1) if pd.notna(wk_ret[t]) else 0.0
+            mcap_val = round(float(mcap_map[t]), 1) if pd.notna(mcap_map[t]) else 0.0
+            c_arr = [round(float(x), 2) if pd.notna(x) else None for x in recent_closes[t].values]
             if bool(lead_now[t]):
                 ema_tier = "leading"
             elif bool(lag_now[t]):
@@ -334,10 +338,12 @@ def compute_groups_and_themes(df: pd.DataFrame, closes: pd.DataFrame, highs: pd.
                 "symbol": sym,
                 "rs": rs_val,
                 "wk": wk_val,
+                "mcap": mcap_val,
                 "above20": bool(above20_now[t]) if pd.notna(above20_now[t]) else False,
                 "above50": bool(above50_now[t]) if pd.notna(above50_now[t]) else False,
                 "cw": bool(cw_pass[t]),
                 "ema": ema_tier,
+                "c": c_arr,
             })
         stocks_list.sort(key=lambda x: (-x["rs"], -x["wk"]))
         group_stocks_map[ind] = stocks_list
@@ -456,6 +462,12 @@ def build_ema_group_rows(df_tab, count_col, pct_col, prefix, filter_key, bar_col
 def render_html(idx_df, breadth, gdf, strong_themes, top_movers, group_stocks_map, rot_in, rot_out, cw_df, ema_tabs, as_of_date):
     ms_row = idx_df.iloc[0]
     best_grp = gdf[gdf["Stocks"] >= MIN_GROUP_STOCKS_LEADER].iloc[0]
+
+    # Group metadata map for Custom Momentum Scanner JS
+    group_meta_map = {
+        r["Theme"]: {"week": round(float(r["Week"]), 1), "rs": int(r["Median_RS"]), "stocks": int(r["Stocks"])}
+        for _, r in gdf.iterrows()
+    }
 
     rot_in_rows = ""
     for idx, (_, r) in enumerate(rot_in.iterrows()):
@@ -594,6 +606,7 @@ def render_html(idx_df, breadth, gdf, strong_themes, top_movers, group_stocks_ma
         movers_cards += f"<div class='card'><div class='card-title'>{theme.upper()}: TOP MOVERS</div>{items}</div>"
 
     group_stocks_json = json.dumps(group_stocks_map)
+    group_meta_json = json.dumps(group_meta_map)
 
     html_content = f"""<!DOCTYPE html>
 <html lang="en">
@@ -646,6 +659,19 @@ def render_html(idx_df, breadth, gdf, strong_themes, top_movers, group_stocks_ma
   .ema-tab-btn.active-lead {{ background:rgba(34,197,94,0.16); color:#22c55e; border-color:rgba(34,197,94,0.5); }}
   .ema-tab-btn.active-med {{ background:rgba(245,158,11,0.16); color:#f59e0b; border-color:rgba(245,158,11,0.5); }}
   .ema-tab-btn.active-lag {{ background:rgba(239,68,68,0.16); color:#ef4444; border-color:rgba(239,68,68,0.5); }}
+
+  /* Custom Momentum Scanner controls */
+  .cm-controls {{ display:flex; flex-wrap:wrap; align-items:flex-end; gap:12px; margin:12px 0 10px; padding:12px; background:#0e1015; border:1px solid #222630; border-radius:7px; }}
+  .cm-field {{ display:flex; flex-direction:column; gap:4px; }}
+  .cm-field label {{ font-size:10px; text-transform:uppercase; letter-spacing:0.8px; color:#9ca3af; font-weight:600; }}
+  .cm-input {{ background:#161922; color:#fff; border:1px solid #2d3340; border-radius:5px; padding:6px 9px; font-size:13px; font-weight:600; width:88px; outline:none; }}
+  .cm-input:focus {{ border-color:#22c55e; }}
+  .cm-apply-btn {{ background:#22c55e; color:#0b0c0e; border:none; border-radius:5px; padding:7px 14px; font-size:12px; font-weight:700; cursor:pointer; }}
+  .cm-apply-btn:hover {{ background:#16a34a; }}
+  .cm-presets {{ display:flex; flex-wrap:wrap; gap:6px; margin-left:auto; }}
+  .cm-preset-btn {{ background:#161922; color:#9ca3af; border:1px solid #262b36; border-radius:5px; padding:5px 9px; font-size:11px; cursor:pointer; }}
+  .cm-preset-btn:hover {{ border-color:#22c55e; color:#22c55e; }}
+
   .clickable-row {{ cursor:pointer; transition:background 0.12s ease; }}
   .clickable-row:hover {{ background:rgba(255,255,255,0.04); }}
   .chevron {{ display:inline-block; width:12px; color:#6b7280; transition:transform 0.15s ease; }}
@@ -727,6 +753,40 @@ def render_html(idx_df, breadth, gdf, strong_themes, top_movers, group_stocks_ma
       </div>
     </div>
     {rot_more_btn}
+  </div>
+
+  <div class="card">
+    <h2>Custom Momentum Scanner (Interactive)</h2>
+    <div class="muted small">Adjust % Gain, Lookback Days (1&ndash;60), and Market Cap range to rank which industry groups have the most participating stocks &middot; Click any group to view &amp; copy to TradingView</div>
+    <div class="cm-controls no-print">
+      <div class="cm-field">
+        <label for="cm-pct">Min Gain (%)</label>
+        <input type="number" id="cm-pct" class="cm-input" value="10" step="1" onchange="runCustomMomentum()">
+      </div>
+      <div class="cm-field">
+        <label for="cm-days">Days (1&ndash;60)</label>
+        <input type="number" id="cm-days" class="cm-input" value="5" min="1" max="60" step="1" onchange="runCustomMomentum()">
+      </div>
+      <div class="cm-field">
+        <label for="cm-mcap-min">Min MCap (Cr)</label>
+        <input type="number" id="cm-mcap-min" class="cm-input" value="1000" step="100" onchange="runCustomMomentum()">
+      </div>
+      <div class="cm-field">
+        <label for="cm-mcap-max">Max MCap (Cr)</label>
+        <input type="number" id="cm-mcap-max" class="cm-input" value="20000" step="500" onchange="runCustomMomentum()">
+      </div>
+      <button class="cm-apply-btn" onclick="runCustomMomentum()">Scan</button>
+      <div class="cm-presets">
+        <button class="cm-preset-btn" onclick="setCmPreset(10, 5)">10% / 5D</button>
+        <button class="cm-preset-btn" onclick="setCmPreset(15, 10)">15% / 10D</button>
+        <button class="cm-preset-btn" onclick="setCmPreset(20, 20)">20% / 20D</button>
+      </div>
+    </div>
+    <div id="cm-summary" class="muted small" style="margin-bottom:4px;"></div>
+    <table>
+      <thead><tr><th>#</th><th>Theme</th><th>Passing</th><th>Participation</th><th class="right">%</th><th>Week</th><th class="right">Med RS</th></tr></thead>
+      <tbody id="cm-tbody"></tbody>
+    </table>
   </div>
 
   <div class="card">
@@ -835,6 +895,129 @@ def render_html(idx_df, breadth, gdf, strong_themes, top_movers, group_stocks_ma
 
 <script>
 const GROUP_STOCKS = {group_stocks_json};
+const GROUP_META = {group_meta_json};
+let CM_RESULTS = {{}};
+
+function setCmPreset(pct, days) {{
+  document.getElementById('cm-pct').value = pct;
+  document.getElementById('cm-days').value = days;
+  runCustomMomentum();
+}}
+
+function runCustomMomentum() {{
+  const minPct = parseFloat(document.getElementById('cm-pct').value);
+  let days = parseInt(document.getElementById('cm-days').value, 10);
+  const minMcap = parseFloat(document.getElementById('cm-mcap-min').value) || 0;
+  const maxMcap = parseFloat(document.getElementById('cm-mcap-max').value) || 1e9;
+
+  if (isNaN(days) || days < 1) days = 1;
+  if (days > 60) days = 60;
+  document.getElementById('cm-days').value = days;
+  const pctThresh = isNaN(minPct) ? 0 : minPct;
+
+  CM_RESULTS = {{}};
+  const ranked = [];
+  let totalPassing = 0;
+
+  for (const [theme, stocks] of Object.entries(GROUP_STOCKS)) {{
+    const passing = [];
+    for (const s of stocks) {{
+      if (s.mcap < minMcap || s.mcap > maxMcap) continue;
+      const arr = s.c || [];
+      if (arr.length <= days) continue;
+      const lastC = arr[arr.length - 1];
+      const prevC = arr[arr.length - 1 - days];
+      if (!lastC || !prevC || prevC <= 0) continue;
+      const ret = ((lastC / prevC) - 1) * 100;
+      if (ret >= pctThresh) {{
+        passing.push({{ ...s, cmRet: ret }});
+      }}
+    }}
+    if (passing.length > 0) {{
+      passing.sort((a, b) => b.cmRet - a.cmRet);
+      CM_RESULTS[theme] = passing;
+      totalPassing += passing.length;
+      const meta = GROUP_META[theme] || {{ week: 0, rs: 0, stocks: stocks.length }};
+      ranked.push({{
+        theme,
+        count: passing.length,
+        total: stocks.length,
+        pct: Math.round((passing.length / stocks.length) * 100),
+        week: meta.week,
+        rs: meta.rs
+      }});
+    }}
+  }}
+
+  ranked.sort((a, b) => (b.count - a.count) || (b.pct - a.pct) || (b.rs - a.rs));
+
+  const sumEl = document.getElementById('cm-summary');
+  sumEl.innerHTML = `<strong style="color:#22c55e;">${{totalPassing}}</strong> stocks across <b>${{ranked.length}}</b> groups gained &ge; <b>${{pctThresh}}%</b> in <b>${{days}}D</b> (MCap &#8377;${{minMcap.toLocaleString()}}&ndash;&#8377;${{maxMcap.toLocaleString()}} Cr)`;
+
+  const tbody = document.getElementById('cm-tbody');
+  if (ranked.length === 0) {{
+    tbody.innerHTML = '<tr><td colspan="7" class="muted">No stocks match the current filter criteria. Try lowering Min Gain (%) or increasing Days.</td></tr>';
+    return;
+  }}
+
+  tbody.innerHTML = ranked.map((r, i) => {{
+    const rowId = `cm-drawer-${{i}}`;
+    const wkCls = r.week > 0 ? 'pos' : (r.week < 0 ? 'neg' : 'neu');
+    const wkStr = (r.week > 0 ? '+' : '') + r.week.toFixed(1) + '%';
+    const safeTheme = r.theme.replace(/"/g, '&quot;');
+    return `
+      <tr class="clickable-row" data-theme="${{safeTheme}}" onclick="toggleCmDrawer('${{rowId}}', this.dataset.theme, ${{days}}, ${{pctThresh}})">
+        <td class="muted">${{i + 1}}</td>
+        <td><span class="chevron" id="chev-${{rowId}}">&#9656;</span> <b>${{r.theme}}</b></td>
+        <td><b class="pos">${{r.count}}</b> <span class="muted">/ ${{r.total}}</span></td>
+        <td><div class="mini-bar-wrap"><div class="mini-bar" style="width:${{r.pct}}%;"></div></div></td>
+        <td class="right">${{r.pct}}%</td>
+        <td><span class="${{wkCls}}">${{wkStr}}</span></td>
+        <td class="right">${{r.rs}}</td>
+      </tr>
+      <tr id="${{rowId}}" class="drawer-row no-print" style="display:none;"><td colspan="7" class="drawer-cell"></td></tr>`;
+  }}).join('');
+}}
+
+function toggleCmDrawer(rowId, themeName, days, pctThresh) {{
+  const row = document.getElementById(rowId);
+  const chev = document.getElementById('chev-' + rowId);
+  if (!row) return;
+  const isOpen = row.style.display !== 'none';
+  if (isOpen) {{
+    row.style.display = 'none';
+    if (chev) chev.classList.remove('open');
+    return;
+  }}
+  row.style.display = 'table-row';
+  if (chev) chev.classList.add('open');
+
+  const passing = CM_RESULTS[themeName] || [];
+  const total = (GROUP_STOCKS[themeName] || []).length;
+  const tvString = passing.length
+    ? '###' + themeName.replace(/,/g, '') + ',' + passing.map(s => 'NSE:' + s.symbol).join(',')
+    : '';
+  row.dataset.tv = tvString;
+
+  const pillsHtml = passing.map(s => `
+    <div class="stock-pill pass">
+      <span class="pill-sym">${{s.symbol}}</span>
+      <span class="pos">+${{s.cmRet.toFixed(1)}}% (${{days}}D)</span>
+      <span class="pill-rs">RS ${{s.rs}}</span>
+      <span class="muted small">${{Math.round(s.mcap).toLocaleString()}} Cr</span>
+    </div>`).join('');
+
+  row.querySelector('.drawer-cell').innerHTML = `
+    <div class="drawer-header">
+      <div class="drawer-summary">
+        <strong>${{passing.length}}</strong> of ${{total}} stocks in <b>${{themeName}}</b> (&ge; ${{pctThresh}}% in ${{days}}D)
+      </div>
+      <div class="drawer-controls">
+        <button class="copy-btn" onclick="event.stopPropagation(); copyTV(this, '${{rowId}}')">Copy TV</button>
+      </div>
+    </div>
+    <div class="pill-grid">${{pillsHtml}}</div>`;
+}}
 
 function switchEmaTab(tab) {{
   ['leading', 'mediocre', 'lagging'].forEach(t => {{
@@ -989,6 +1172,9 @@ function copyTV(btn, rowId) {{
     showInlineBox();
   }}
 }}
+
+// Initialize Custom Momentum Scanner on load (default: 10% in 5D, MCap 1K-20K Cr)
+document.addEventListener('DOMContentLoaded', runCustomMomentum);
 </script>
 </body>
 </html>"""
