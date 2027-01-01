@@ -265,10 +265,10 @@ def compute_groups_and_themes(df: pd.DataFrame, closes: pd.DataFrame, highs: pd.
     )
     cw_pass = (cw_b1 | cw_b2 | cw_b3).fillna(False)
 
-    # Pre-compute 1M..12M rolling highs (21 trading days per month) for interactive Near Month High filter
+    # Pre-compute 1M..12M rolling highs (21 trading days per month) for interactive Near Month High filters
     month_highs_list = [highs.iloc[-min(len(highs), m * 21):].max() for m in range(1, 13)]
 
-   # 12-Month Weighted RS percentile (1-99): 3M (40%), 6M (20%), 9M (20%), 12M (20%)
+    # 12-Month Weighted RS percentile (1-99): 3M (40%), 6M (20%), 9M (20%), 12M (20%)
     def calc_ibd_rs(closes_df: pd.DataFrame, offset: int = 0) -> pd.Series:
         end_idx = len(closes_df) - 1 - offset
         if end_idx < 21:
@@ -756,7 +756,7 @@ def render_html(idx_df, breadth, gdf, strong_themes, top_movers, group_stocks_ma
 
   <div class="card">
     <h2>Rotation Radar</h2>
-    <div class="muted small">Directional volume rotation: high volume amplifies up-moves &amp; sell-offs; low volume on pullbacks is treated as healthy dry-up &middot; Click any group to inspect stocks</div>
+    <div class="muted small">Directional volume rotation: high volume amplifies up-moves &amp; sell-offs; low-volume pullbacks in RS &ge; 65 leaders are excluded from distribution &middot; Click any group to inspect stocks</div>
     <div class="grid-2" style="margin-bottom:0;">
       <div>
         <div class="rot-badge-in">MONEY ROTATING IN (ACCUMULATION &middot; {len(rot_in)})</div>
@@ -778,15 +778,27 @@ def render_html(idx_df, breadth, gdf, strong_themes, top_movers, group_stocks_ma
 
   <div class="card">
     <h2>Custom Momentum Scanner (Interactive)</h2>
-    <div class="muted small">Adjust % Gain, Lookback Days (1&ndash;60), and Market Cap range to rank which industry groups have the most participating stocks &middot; Click any group to view &amp; copy to TradingView</div>
+    <div class="muted small">Filter stocks gaining X% to Y% in N days (1&ndash;60), within A% of B-Month High (1&ndash;12), and Market Cap range &middot; Click any group to view &amp; copy to TradingView</div>
     <div class="cm-controls no-print">
       <div class="cm-field">
         <label for="cm-pct">Min Gain (%)</label>
         <input type="number" id="cm-pct" class="cm-input" value="10" step="1" onchange="runCustomMomentum()">
       </div>
       <div class="cm-field">
+        <label for="cm-max-pct">Max Gain (%)</label>
+        <input type="number" id="cm-max-pct" class="cm-input" placeholder="Any" step="1" onchange="runCustomMomentum()">
+      </div>
+      <div class="cm-field">
         <label for="cm-days">Days (1&ndash;60)</label>
         <input type="number" id="cm-days" class="cm-input" value="5" min="1" max="60" step="1" onchange="runCustomMomentum()">
+      </div>
+      <div class="cm-field">
+        <label for="cm-near-pct">Within % of High</label>
+        <input type="number" id="cm-near-pct" class="cm-input" value="10" min="0" max="100" placeholder="Any" step="1" onchange="runCustomMomentum()">
+      </div>
+      <div class="cm-field">
+        <label for="cm-near-mo">Months (1&ndash;12)</label>
+        <input type="number" id="cm-near-mo" class="cm-input" value="12" min="1" max="12" step="1" onchange="runCustomMomentum()">
       </div>
       <div class="cm-field">
         <label for="cm-mcap-min">Min MCap (Cr)</label>
@@ -1099,14 +1111,26 @@ function setCmPreset(pct, days) {{
 
 function runCustomMomentum() {{
   const minPct = parseFloat(document.getElementById('cm-pct').value);
+  const maxPctRaw = document.getElementById('cm-max-pct').value.trim();
+  const maxPct = maxPctRaw === '' ? Infinity : parseFloat(maxPctRaw);
   let days = parseInt(document.getElementById('cm-days').value, 10);
+  const nearPctRaw = document.getElementById('cm-near-pct').value.trim();
+  const maxDist = nearPctRaw === '' ? Infinity : parseFloat(nearPctRaw);
+  let months = parseInt(document.getElementById('cm-near-mo').value, 10);
   const minMcap = parseFloat(document.getElementById('cm-mcap-min').value) || 0;
   const maxMcap = parseFloat(document.getElementById('cm-mcap-max').value) || 1e9;
 
   if (isNaN(days) || days < 1) days = 1;
   if (days > 60) days = 60;
   document.getElementById('cm-days').value = days;
-  const pctThresh = isNaN(minPct) ? 0 : minPct;
+
+  if (isNaN(months) || months < 1) months = 1;
+  if (months > 12) months = 12;
+  document.getElementById('cm-near-mo').value = months;
+
+  const pctThresh = isNaN(minPct) ? -1e9 : minPct;
+  const maxThresh = isNaN(maxPct) ? Infinity : maxPct;
+  const distThresh = isNaN(maxDist) ? Infinity : maxDist;
 
   CM_RESULTS = {{}};
   const ranked = [];
@@ -1122,9 +1146,13 @@ function runCustomMomentum() {{
       const prevC = arr[arr.length - 1 - days];
       if (!lastC || !prevC || prevC <= 0) continue;
       const ret = ((lastC / prevC) - 1) * 100;
-      if (ret >= pctThresh) {{
-        passing.push({{ ...s, cmRet: ret }});
-      }}
+      if (ret < pctThresh || ret > maxThresh) continue;
+
+      const mHigh = (s.mh && s.mh.length >= months) ? s.mh[months - 1] : null;
+      const distPct = (lastC && mHigh && mHigh > 0) ? ((mHigh - lastC) / mHigh) * 100 : null;
+      if (distThresh !== Infinity && (distPct === null || distPct > distThresh)) continue;
+
+      passing.push({{ ...s, cmRet: ret, distPct }});
     }}
     if (passing.length > 0) {{
       passing.sort((a, b) => b.cmRet - a.cmRet);
@@ -1144,12 +1172,19 @@ function runCustomMomentum() {{
 
   ranked.sort((a, b) => (b.count - a.count) || (b.pct - a.pct) || (b.rs - a.rs));
 
+  const gainLabel = maxThresh === Infinity
+    ? `&ge; <b>${{pctThresh}}%</b>`
+    : `<b>${{pctThresh}}%</b> to <b>${{maxThresh}}%</b>`;
+  const highLabel = distThresh === Infinity
+    ? ''
+    : ` &amp; within <b>${{distThresh}}%</b> of <b>${{months}}M High</b>`;
+
   const sumEl = document.getElementById('cm-summary');
-  sumEl.innerHTML = `<strong style="color:#22c55e;">${{totalPassing}}</strong> stocks across <b>${{ranked.length}}</b> groups gained &ge; <b>${{pctThresh}}%</b> in <b>${{days}}D</b> (MCap &#8377;${{minMcap.toLocaleString()}}&ndash;&#8377;${{maxMcap.toLocaleString()}} Cr)`;
+  sumEl.innerHTML = `<strong style="color:#22c55e;">${{totalPassing}}</strong> stocks across <b>${{ranked.length}}</b> groups gained ${{gainLabel}} in <b>${{days}}D</b>${{highLabel}} (MCap &#8377;${{minMcap.toLocaleString()}}&ndash;&#8377;${{maxMcap.toLocaleString()}} Cr)`;
 
   const tbody = document.getElementById('cm-tbody');
   if (ranked.length === 0) {{
-    tbody.innerHTML = '<tr><td colspan="7" class="muted">No stocks match the current filter criteria. Try lowering Min Gain (%) or increasing Days.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="7" class="muted">No stocks match the current filter criteria. Try widening your Gain % or Within % of High range.</td></tr>';
     return;
   }}
 
@@ -1159,7 +1194,7 @@ function runCustomMomentum() {{
     const wkStr = (r.week > 0 ? '+' : '') + r.week.toFixed(1) + '%';
     const safeTheme = r.theme.replace(/"/g, '&quot;');
     return `
-      <tr class="clickable-row" data-theme="${{safeTheme}}" onclick="toggleCmDrawer('${{rowId}}', this.dataset.theme, ${{days}}, ${{pctThresh}})">
+      <tr class="clickable-row" data-theme="${{safeTheme}}" onclick="toggleCmDrawer('${{rowId}}', this.dataset.theme, ${{days}}, ${{months}})">
         <td class="muted">${{i + 1}}</td>
         <td><span class="chevron" id="chev-${{rowId}}">&#9656;</span> <b>${{r.theme}}</b></td>
         <td><b class="pos">${{r.count}}</b> <span class="muted">/ ${{r.total}}</span></td>
@@ -1172,7 +1207,7 @@ function runCustomMomentum() {{
   }}).join('');
 }}
 
-function toggleCmDrawer(rowId, themeName, days, pctThresh) {{
+function toggleCmDrawer(rowId, themeName, days, months) {{
   const row = document.getElementById(rowId);
   const chev = document.getElementById('chev-' + rowId);
   if (!row) return;
@@ -1192,18 +1227,24 @@ function toggleCmDrawer(rowId, themeName, days, pctThresh) {{
     : '';
   row.dataset.tv = tvString;
 
-  const pillsHtml = passing.map(s => `
-    <div class="stock-pill pass">
-      <span class="pill-sym">${{s.symbol}}</span>
-      <span class="pos">+${{s.cmRet.toFixed(1)}}% (${{days}}D)</span>
-      <span class="pill-rs">RS ${{s.rs}}</span>
-      <span class="muted small">${{Math.round(s.mcap).toLocaleString()}} Cr</span>
-    </div>`).join('');
+  const pillsHtml = passing.map(s => {{
+    const distTag = (s.distPct !== null)
+      ? `<span class="pill-tag">-${{Math.max(0, s.distPct).toFixed(1)}}% off ${{months}}M H</span>`
+      : '';
+    return `
+      <div class="stock-pill pass">
+        <span class="pill-sym">${{s.symbol}}</span>
+        <span class="pos">+${{s.cmRet.toFixed(1)}}% (${{days}}D)</span>
+        <span class="pill-rs">RS ${{s.rs}}</span>
+        ${{distTag}}
+        <span class="muted small">${{Math.round(s.mcap).toLocaleString()}} Cr</span>
+      </div>`;
+  }}).join('');
 
   row.querySelector('.drawer-cell').innerHTML = `
     <div class="drawer-header">
       <div class="drawer-summary">
-        <strong>${{passing.length}}</strong> of ${{total}} stocks in <b>${{themeName}}</b> (&ge; ${{pctThresh}}% in ${{days}}D)
+        <strong>${{passing.length}}</strong> of ${{total}} stocks in <b>${{themeName}}</b>
       </div>
       <div class="drawer-controls">
         <button class="copy-btn" onclick="event.stopPropagation(); copyTV(this, '${{rowId}}')">Copy TV</button>
