@@ -265,6 +265,9 @@ def compute_groups_and_themes(df: pd.DataFrame, closes: pd.DataFrame, highs: pd.
     )
     cw_pass = (cw_b1 | cw_b2 | cw_b3).fillna(False)
 
+    # Pre-compute 1M..12M rolling highs (21 trading days per month) for interactive Near Month High filter
+    month_highs_list = [highs.iloc[-min(len(highs), m * 21):].max() for m in range(1, 13)]
+
     # 63-day (3M) RS percentile (1-99): Now, 5D ago, 10D ago
     ret_63d = (closes.iloc[-1] / closes.iloc[-64] - 1) * 100 if len(closes) >= 64 else wk_ret
     rs_now = ret_63d.rank(pct=True) * 99
@@ -331,6 +334,7 @@ def compute_groups_and_themes(df: pd.DataFrame, closes: pd.DataFrame, highs: pd.
             else:
                 # Pullback/consolidation + low volume = healthy dry-up (dampen penalty)
                 rot_score = base_momentum * max(0.35, g_vol_ratio)
+
         stocks_list = []
         for t in tickers:
             sym = t.replace(".NS", "")
@@ -338,6 +342,7 @@ def compute_groups_and_themes(df: pd.DataFrame, closes: pd.DataFrame, highs: pd.
             wk_val = round(float(wk_ret[t]), 1) if pd.notna(wk_ret[t]) else 0.0
             mcap_val = round(float(mcap_map[t]), 1) if pd.notna(mcap_map[t]) else 0.0
             c_arr = [round(float(x), 2) if pd.notna(x) else None for x in recent_closes[t].values]
+            mh_arr = [round(float(mh[t]), 2) if pd.notna(mh[t]) else None for mh in month_highs_list]
             if bool(lead_now[t]):
                 ema_tier = "leading"
             elif bool(lag_now[t]):
@@ -354,6 +359,7 @@ def compute_groups_and_themes(df: pd.DataFrame, closes: pd.DataFrame, highs: pd.
                 "cw": bool(cw_pass[t]),
                 "ema": ema_tier,
                 "c": c_arr,
+                "mh": mh_arr,
             })
         stocks_list.sort(key=lambda x: (-x["rs"], -x["wk"]))
         group_stocks_map[ind] = stocks_list
@@ -473,7 +479,6 @@ def render_html(idx_df, breadth, gdf, strong_themes, top_movers, group_stocks_ma
     ms_row = idx_df.iloc[0]
     best_grp = gdf[gdf["Stocks"] >= MIN_GROUP_STOCKS_LEADER].iloc[0]
 
-    # Group metadata map for Custom Momentum Scanner JS
     group_meta_map = {
         r["Theme"]: {"week": round(float(r["Week"]), 1), "rs": int(r["Median_RS"]), "stocks": int(r["Stocks"])}
         for _, r in gdf.iterrows()
@@ -586,22 +591,6 @@ def render_html(idx_df, breadth, gdf, strong_themes, top_movers, group_stocks_ma
         for r in breadth["daily_table"]
     )
 
-    grp_rows = ""
-    for i, r in gdf.iterrows():
-        row_id = f"grp-drawer-{i}"
-        theme_attr = html_mod.escape(r["Theme"], quote=True)
-        grp_rows += f"""
-        <tr class="clickable-row" data-theme="{theme_attr}" onclick="toggleDrawer('{row_id}', this.dataset.theme, 'above20')">
-            <td class="muted">{i+1}</td>
-            <td><span class="chevron" id="chev-{row_id}">&#9656;</span> <b>{html_mod.escape(r['Theme'])}</b></td>
-            <td>{fmt_pct(r['Week'])}</td>
-            <td>{fmt_pct(r['Prior'])}</td>
-            <td><div class="mini-bar-wrap"><div class="mini-bar" style="width:{r['Above20']}%;"></div></div></td>
-            <td class="right">{r['Above20']}%</td>
-            <td class="right muted">{r['Stocks']}</td>
-        </tr>
-        <tr id="{row_id}" class="drawer-row no-print" style="display:none;"><td colspan="7" class="drawer-cell"></td></tr>"""
-
     movers_cards = ""
     for theme, sub in top_movers:
         items = ""
@@ -669,8 +658,6 @@ def render_html(idx_df, breadth, gdf, strong_themes, top_movers, group_stocks_ma
   .ema-tab-btn.active-lead {{ background:rgba(34,197,94,0.16); color:#22c55e; border-color:rgba(34,197,94,0.5); }}
   .ema-tab-btn.active-med {{ background:rgba(245,158,11,0.16); color:#f59e0b; border-color:rgba(245,158,11,0.5); }}
   .ema-tab-btn.active-lag {{ background:rgba(239,68,68,0.16); color:#ef4444; border-color:rgba(239,68,68,0.5); }}
-
-  /* Custom Momentum Scanner controls */
   .cm-controls {{ display:flex; flex-wrap:wrap; align-items:flex-end; gap:12px; margin:12px 0 10px; padding:12px; background:#0e1015; border:1px solid #222630; border-radius:7px; }}
   .cm-field {{ display:flex; flex-direction:column; gap:4px; }}
   .cm-field label {{ font-size:10px; text-transform:uppercase; letter-spacing:0.8px; color:#9ca3af; font-weight:600; }}
@@ -681,7 +668,10 @@ def render_html(idx_df, breadth, gdf, strong_themes, top_movers, group_stocks_ma
   .cm-presets {{ display:flex; flex-wrap:wrap; gap:6px; margin-left:auto; }}
   .cm-preset-btn {{ background:#161922; color:#9ca3af; border:1px solid #262b36; border-radius:5px; padding:5px 9px; font-size:11px; cursor:pointer; }}
   .cm-preset-btn:hover {{ border-color:#22c55e; color:#22c55e; }}
-
+  .mode-tabs {{ display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }}
+  .mode-btn {{ background:#161922; color:#9ca3af; border:1px solid #262b36; border-radius:6px; padding:7px 14px; font-size:12px; font-weight:700; cursor:pointer; }}
+  .mode-btn:hover {{ background:#1f2430; color:#e5e7eb; }}
+  .mode-btn.active {{ background:rgba(34,197,94,0.16); color:#22c55e; border-color:rgba(34,197,94,0.5); }}
   .clickable-row {{ cursor:pointer; transition:background 0.12s ease; }}
   .clickable-row:hover {{ background:rgba(255,255,255,0.04); }}
   .chevron {{ display:inline-block; width:12px; color:#6b7280; transition:transform 0.15s ease; }}
@@ -745,7 +735,7 @@ def render_html(idx_df, breadth, gdf, strong_themes, top_movers, group_stocks_ma
 
   <div class="card">
     <h2>Rotation Radar</h2>
-    <div class="muted small">Early sector rotation scored by 5-day RS velocity, 20-DMA breadth thrust, and 5D/20D volume ratio &middot; Click any group to inspect stocks</div>
+    <div class="muted small">Directional volume rotation: high volume amplifies up-moves &amp; sell-offs; low volume on pullbacks is treated as healthy dry-up &middot; Click any group to inspect stocks</div>
     <div class="grid-2" style="margin-bottom:0;">
       <div>
         <div class="rot-badge-in">MONEY ROTATING IN (ACCUMULATION &middot; {len(rot_in)})</div>
@@ -883,11 +873,35 @@ def render_html(idx_df, breadth, gdf, strong_themes, top_movers, group_stocks_ma
   </div>
 
   <div class="card">
-    <h2>Groups by weekly move</h2>
-    <div class="muted small">Median weekly move of NSE stocks (&ge; &#8377;1,000 Cr) in each Basic Industry &middot; Click any group to see which stocks fit the filter</div>
+    <h2>Groups by RS Rating / Near Month High</h2>
+    <div class="muted small">Choose RS Rating, Near Month High, or Both to rank industry groups by participation &middot; Click any group to inspect stocks &amp; copy to TradingView</div>
+
+    <div class="mode-tabs no-print">
+      <button id="rsh-btn-rs" class="mode-btn active" onclick="setRshMode('rs')">RS Rating</button>
+      <button id="rsh-btn-high" class="mode-btn" onclick="setRshMode('high')">Near Month High</button>
+      <button id="rsh-btn-both" class="mode-btn" onclick="setRshMode('both')">Both (RS + Near High)</button>
+    </div>
+
+    <div class="cm-controls no-print">
+      <div class="cm-field" id="rsh-rs-wrap">
+        <label for="rsh-rs">RS Rating &ge;</label>
+        <input type="number" id="rsh-rs" class="cm-input" value="80" min="1" max="99" step="1" onchange="runRshScanner()">
+      </div>
+      <div class="cm-field" id="rsh-pct-wrap" style="display:none;">
+        <label for="rsh-pct">Within % of High</label>
+        <input type="number" id="rsh-pct" class="cm-input" value="10" min="0" max="100" step="1" onchange="runRshScanner()">
+      </div>
+      <div class="cm-field" id="rsh-mo-wrap" style="display:none;">
+        <label for="rsh-mo">Months (1&ndash;12)</label>
+        <input type="number" id="rsh-mo" class="cm-input" value="1" min="1" max="12" step="1" onchange="runRshScanner()">
+      </div>
+      <button class="cm-apply-btn" onclick="runRshScanner()">Scan</button>
+    </div>
+
+    <div id="rsh-summary" class="muted small" style="margin-bottom:4px;"></div>
     <table>
-      <thead><tr><th>#</th><th>Theme</th><th>Week</th><th>Prior</th><th>Above 20-DMA</th><th class="right">%</th><th class="right">Stocks</th></tr></thead>
-      <tbody>{grp_rows}</tbody>
+      <thead><tr><th>#</th><th>Theme</th><th>Passing</th><th>Participation</th><th class="right">%</th><th>Week</th><th class="right">Med RS</th></tr></thead>
+      <tbody id="rsh-tbody"></tbody>
     </table>
   </div>
 
@@ -907,6 +921,154 @@ def render_html(idx_df, breadth, gdf, strong_themes, top_movers, group_stocks_ma
 const GROUP_STOCKS = {group_stocks_json};
 const GROUP_META = {group_meta_json};
 let CM_RESULTS = {{}};
+let RSH_MODE = 'rs';
+let RSH_RESULTS = {{}};
+
+function setRshMode(mode) {{
+  RSH_MODE = mode;
+  ['rs', 'high', 'both'].forEach(m => {{
+    const btn = document.getElementById('rsh-btn-' + m);
+    if (btn) btn.classList.toggle('active', m === mode);
+  }});
+  document.getElementById('rsh-rs-wrap').style.display = (mode === 'rs' || mode === 'both') ? 'flex' : 'none';
+  document.getElementById('rsh-pct-wrap').style.display = (mode === 'high' || mode === 'both') ? 'flex' : 'none';
+  document.getElementById('rsh-mo-wrap').style.display = (mode === 'high' || mode === 'both') ? 'flex' : 'none';
+  runRshScanner();
+}}
+
+function runRshScanner() {{
+  let minRs = parseFloat(document.getElementById('rsh-rs').value);
+  let maxDist = parseFloat(document.getElementById('rsh-pct').value);
+  let months = parseInt(document.getElementById('rsh-mo').value, 10);
+
+  if (isNaN(minRs)) minRs = 80;
+  if (isNaN(maxDist) || maxDist < 0) maxDist = 10;
+  if (isNaN(months) || months < 1) months = 1;
+  if (months > 12) months = 12;
+  document.getElementById('rsh-mo').value = months;
+
+  RSH_RESULTS = {{}};
+  const ranked = [];
+  let totalPassing = 0;
+
+  for (const [theme, stocks] of Object.entries(GROUP_STOCKS)) {{
+    const passing = [];
+    for (const s of stocks) {{
+      const arr = s.c || [];
+      const lastC = arr.length ? arr[arr.length - 1] : null;
+      const mHigh = (s.mh && s.mh.length >= months) ? s.mh[months - 1] : null;
+      const distPct = (lastC && mHigh && mHigh > 0) ? ((mHigh - lastC) / mHigh) * 100 : null;
+
+      const passRs = s.rs >= minRs;
+      const passHigh = (distPct !== null) && (distPct <= maxDist);
+
+      const ok = (RSH_MODE === 'rs') ? passRs : (RSH_MODE === 'high' ? passHigh : (passRs && passHigh));
+      if (ok) {{
+        passing.push({{ ...s, distPct }});
+      }}
+    }}
+    if (passing.length > 0) {{
+      if (RSH_MODE === 'high') {{
+        passing.sort((a, b) => (a.distPct - b.distPct) || (b.rs - a.rs));
+      }} else {{
+        passing.sort((a, b) => (b.rs - a.rs) || (b.wk - a.wk));
+      }}
+      RSH_RESULTS[theme] = passing;
+      totalPassing += passing.length;
+      const meta = GROUP_META[theme] || {{ week: 0, rs: 0, stocks: stocks.length }};
+      ranked.push({{
+        theme,
+        count: passing.length,
+        total: stocks.length,
+        pct: Math.round((passing.length / stocks.length) * 100),
+        week: meta.week,
+        rs: meta.rs
+      }});
+    }}
+  }}
+
+  ranked.sort((a, b) => (b.count - a.count) || (b.pct - a.pct) || (b.rs - a.rs));
+
+  const desc = RSH_MODE === 'rs'
+    ? `RS Rating &ge; <b>${{minRs}}</b>`
+    : (RSH_MODE === 'high'
+      ? `within <b>${{maxDist}}%</b> of <b>${{months}}M High</b>`
+      : `RS &ge; <b>${{minRs}}</b> AND within <b>${{maxDist}}%</b> of <b>${{months}}M High</b>`);
+
+  document.getElementById('rsh-summary').innerHTML =
+    `<strong style="color:#22c55e;">${{totalPassing}}</strong> stocks across <b>${{ranked.length}}</b> groups match (${{desc}})`;
+
+  const tbody = document.getElementById('rsh-tbody');
+  if (ranked.length === 0) {{
+    tbody.innerHTML = '<tr><td colspan="7" class="muted">No stocks match the selected criteria.</td></tr>';
+    return;
+  }}
+
+  tbody.innerHTML = ranked.map((r, i) => {{
+    const rowId = `rsh-drawer-${{i}}`;
+    const wkCls = r.week > 0 ? 'pos' : (r.week < 0 ? 'neg' : 'neu');
+    const wkStr = (r.week > 0 ? '+' : '') + r.week.toFixed(1) + '%';
+    const safeTheme = r.theme.replace(/"/g, '&quot;');
+    return `
+      <tr class="clickable-row" data-theme="${{safeTheme}}" onclick="toggleRshDrawer('${{rowId}}', this.dataset.theme, ${{months}})">
+        <td class="muted">${{i + 1}}</td>
+        <td><span class="chevron" id="chev-${{rowId}}">&#9656;</span> <b>${{r.theme}}</b></td>
+        <td><b class="pos">${{r.count}}</b> <span class="muted">/ ${{r.total}}</span></td>
+        <td><div class="mini-bar-wrap"><div class="mini-bar" style="width:${{r.pct}}%;"></div></div></td>
+        <td class="right">${{r.pct}}%</td>
+        <td><span class="${{wkCls}}">${{wkStr}}</span></td>
+        <td class="right">${{r.rs}}</td>
+      </tr>
+      <tr id="${{rowId}}" class="drawer-row no-print" style="display:none;"><td colspan="7" class="drawer-cell"></td></tr>`;
+  }}).join('');
+}}
+
+function toggleRshDrawer(rowId, themeName, months) {{
+  const row = document.getElementById(rowId);
+  const chev = document.getElementById('chev-' + rowId);
+  if (!row) return;
+  const isOpen = row.style.display !== 'none';
+  if (isOpen) {{
+    row.style.display = 'none';
+    if (chev) chev.classList.remove('open');
+    return;
+  }}
+  row.style.display = 'table-row';
+  if (chev) chev.classList.add('open');
+
+  const passing = RSH_RESULTS[themeName] || [];
+  const total = (GROUP_STOCKS[themeName] || []).length;
+  const tvString = passing.length
+    ? '###' + themeName.replace(/,/g, '') + ',' + passing.map(s => 'NSE:' + s.symbol).join(',')
+    : '';
+  row.dataset.tv = tvString;
+
+  const pillsHtml = passing.map(s => {{
+    const wkCls = s.wk >= 0 ? 'pos' : 'neg';
+    const wkStr = (s.wk >= 0 ? '+' : '') + s.wk.toFixed(1) + '%';
+    const distTag = (s.distPct !== null)
+      ? `<span class="pill-tag">-${{Math.max(0, s.distPct).toFixed(1)}}% off ${{months}}M H</span>`
+      : '';
+    return `
+      <div class="stock-pill pass">
+        <span class="pill-sym">${{s.symbol}}</span>
+        <span class="pill-rs">RS ${{s.rs}}</span>
+        <span class="${{wkCls}}">${{wkStr}}</span>
+        ${{distTag}}
+      </div>`;
+  }}).join('');
+
+  row.querySelector('.drawer-cell').innerHTML = `
+    <div class="drawer-header">
+      <div class="drawer-summary">
+        <strong>${{passing.length}}</strong> of ${{total}} stocks in <b>${{themeName}}</b>
+      </div>
+      <div class="drawer-controls">
+        <button class="copy-btn" onclick="event.stopPropagation(); copyTV(this, '${{rowId}}')">Copy TV</button>
+      </div>
+    </div>
+    <div class="pill-grid">${{pillsHtml}}</div>`;
+}}
 
 function setCmPreset(pct, days) {{
   document.getElementById('cm-pct').value = pct;
@@ -1183,8 +1345,10 @@ function copyTV(btn, rowId) {{
   }}
 }}
 
-// Initialize Custom Momentum Scanner on load (default: 10% in 5D, MCap 1K-20K Cr)
-document.addEventListener('DOMContentLoaded', runCustomMomentum);
+document.addEventListener('DOMContentLoaded', () => {{
+  runCustomMomentum();
+  runRshScanner();
+}});
 </script>
 </body>
 </html>"""
